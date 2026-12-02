@@ -1,0 +1,2 @@
+# Store and check out all text files with LF endings, regardless of local core.autocrlf
+* text=auto eol=lf
