@@ -10,7 +10,9 @@ const root = import.meta.dirname;
 const calcPages = globSync('calcs/*/index.html', { cwd: root });
 const input: Record<string, string> = {
   main: resolve(root, 'index.html'),
-  ...Object.fromEntries(calcPages.map((page) => [`calcs/${dirname(page).split(/[/\\]/).pop()}`, resolve(root, page)])),
+  ...Object.fromEntries(
+    calcPages.map((page) => [`calcs/${dirname(page).split(/[/\\]/).pop()}`, resolve(root, page)]),
+  ),
 };
 
 export default defineConfig({
