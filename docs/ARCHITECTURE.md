@@ -74,7 +74,7 @@ toolbox/
   .github/workflows/pages.yml     # npm ci → test → build → deploy dist/
   docs/                           # project notes (this file); not part of the build
   package.json
-  vite.config.ts                  # base: '/toolbox/', one build entry per calculator
+  vite.config.ts                  # base: '/toolbox/', finds calcs/*/index.html automatically
   tsconfig.json
   index.html                      # landing page with a card per calculator
   calcs/
@@ -104,7 +104,7 @@ toolbox/
 
 1. **Keep the math separate from the UI.** Each `calc.ts` is a set of pure functions with no DOM or Svelte code. This keeps the math testable and makes any future change of framework cheap, since only the UI layer would change.
 2. **One state per calculator, one-way flow.** Typed inputs, drags and the URL all update the same state. Results are computed from it (`$derived`) and the SVG and plots render from the results. Inputs and diagram can't get out of sync.
-3. **Calculators are independent.** They share `src/lib` but never import from each other. Adding one means adding a folder, an entry page, a build entry and a landing-page card.
+3. **Calculators are independent.** They share `src/lib` but never import from each other. Adding one means adding a folder, an entry page and a landing-page card (the build finds entry pages automatically).
 4. **Units at the boundary only.** Store and compute everything in base SI. The UI works with *quantities*, and conversion happens only when values are displayed or entered:
    ```ts
    length: { base: 'm',  units: { m: 1, mm: 1e-3 } }
