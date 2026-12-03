@@ -96,18 +96,34 @@ export function tolerance(dim: Dim): Tolerance {
  * deviation.
  */
 export function formatTol(dim: Dim, unit = ''): string {
+  const { main, upper, lower } = tolParts(dim, unit);
+  return upper === undefined ? main : `${main} ${upper}/${lower}`;
+}
+
+/**
+ * A dimension's label split for drawing: `main` on the line, and for unequal deviations the
+ * `upper` and `lower` deviations to stack after it. Symmetric and single-limit tolerances fit
+ * in `main` (`20 ±0.42`, `min 3`).
+ */
+export interface TolParts {
+  readonly main: string;
+  readonly upper?: string;
+  readonly lower?: string;
+}
+
+export function tolParts(dim: Dim, unit = ''): TolParts {
   const num = (v: number) => formatNumber(v) + unit;
   const dev = (v: number) => (v === 0 ? '0' : formatNumber(v, { sign: true }) + unit);
   const tol = tolerance(dim);
   switch (tol.kind) {
     case 'nominal':
-      return num(tol.nom);
+      return { main: num(tol.nom) };
     case 'limit':
-      return `${tol.which} ${num(tol.value)}`;
+      return { main: `${tol.which} ${num(tol.value)}` };
     case 'symmetric':
-      return `${num(tol.nom)} ±${num(tol.dev)}`;
+      return { main: `${num(tol.nom)} ±${num(tol.dev)}` };
     case 'deviations':
-      return `${num(tol.nom)} ${dev(tol.upper)}/${dev(tol.lower)}`;
+      return { main: num(tol.nom), upper: dev(tol.upper), lower: dev(tol.lower) };
   }
 }
 
@@ -359,4 +375,23 @@ export function topGeometry(type: ScrewType, screw: ScrewSize): TopGeometry {
     if (dome.flatRadius > cornerRadius) circles.push(dome.flatRadius);
   }
   return { headRadius: rk, circles, hex, socketHalfWidth: hs, cornerRadius };
+}
+
+/**
+ * Radius of the front view outline at `x` (mm from the head top), from its upper half. Used to
+ * shade each slice of the body as a cylinder of its own radius. 0 outside the screw.
+ */
+export function outlineRadius(outline: readonly Point[], x: number): number {
+  const lowerStart = outline.findIndex((p) => p.y < 0);
+  const upper = lowerStart < 0 ? outline : outline.slice(0, lowerStart);
+  let r = 0;
+  for (let i = 0; i + 1 < upper.length; i++) {
+    const a = upper[i]!;
+    const b = upper[i + 1]!;
+    if (x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x)) continue;
+    // A vertical step counts at its higher end.
+    const y = a.x === b.x ? Math.max(a.y, b.y) : a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
+    r = Math.max(r, y);
+  }
+  return r;
 }

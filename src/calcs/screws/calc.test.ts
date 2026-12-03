@@ -7,8 +7,10 @@ import {
   frontGeometry,
   lengthTolerance,
   minorDiameter,
+  outlineRadius,
   threadLength,
   tolerance,
+  tolParts,
   topGeometry,
   type Point,
 } from './calc';
@@ -119,6 +121,21 @@ describe('tolerance and formatTol', () => {
   it('writes a nominal alone', () => {
     expect(formatTol({ nom: 0.3 })).toBe('0.3');
     expect(formatTol({ nom: 4, min: 4, max: 4 })).toBe('4');
+  });
+
+  it('splits stacked deviations from the main label', () => {
+    expect(tolParts({ nom: 10, min: 9.78, max: 10 })).toEqual({
+      main: '10',
+      upper: '0',
+      lower: `${m}0.22`,
+    });
+    expect(tolParts({ nom: 90, min: 90, max: 92 }, '°')).toEqual({
+      main: '90°',
+      upper: '+2°',
+      lower: '0',
+    });
+    expect(tolParts(lengthTolerance(20))).toEqual({ main: '20 ±0.42' });
+    expect(tolParts({ min: 3 })).toEqual({ main: 'min 3' });
   });
 
   it('adds the unit to the value and non-zero deviations', () => {
@@ -275,5 +292,25 @@ describe('button head dome', () => {
 describe('frontGeometry', () => {
   it('rejects a length too short to draw', () => {
     expect(() => frontGeometry('din7991', screw('din7991', 'M12'), 5)).toThrow(RangeError);
+  });
+});
+
+describe('outlineRadius', () => {
+  it('follows the head, the countersink cone, the shank and the tip', () => {
+    const csk = screw('din7991', 'M6');
+    const g = frontGeometry('din7991', csk, 20);
+    const { headRadius: rk, majorRadius: rd, minorRadius: r1, headBottom: k, tip } = g.ref;
+    const c = drawValue(csk.c!);
+    expect(outlineRadius(g.outline, 0)).toBeCloseTo(rk);
+    expect(outlineRadius(g.outline, (c + k) / 2)).toBeCloseTo((rk + rd) / 2);
+    expect(outlineRadius(g.outline, 10)).toBeCloseTo(rd);
+    expect(outlineRadius(g.outline, tip)).toBeCloseTo(r1);
+    expect(outlineRadius(g.outline, tip + 1)).toBe(0);
+  });
+
+  it('follows the button dome from its apex', () => {
+    const g = frontGeometry('iso7380-1', screw('iso7380-1', 'M3'), 10);
+    expect(outlineRadius(g.outline, 0)).toBeCloseTo(0, 5);
+    expect(outlineRadius(g.outline, g.ref.headBottom)).toBeCloseTo(g.ref.headRadius);
   });
 });
