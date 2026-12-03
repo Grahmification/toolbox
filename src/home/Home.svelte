@@ -1,13 +1,9 @@
 <script lang="ts">
-  // Placeholder landing page. Calculator cards are added here as calculators are built.
-  const title = 'Toolbox';
+  // Landing page. Calculator cards are added here as calculators are built.
+  import Header from '../lib/components/Header.svelte';
 </script>
 
-<header class="topbar">
-  <h1 class="brand">
-    <a href="https://grahmification.github.io/" title="Back to grahmification.github.io">{title}</a>
-  </h1>
-</header>
+<Header />
 
 <main class="page">
   <section class="panel">
