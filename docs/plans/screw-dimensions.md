@@ -70,19 +70,29 @@ The length tolerance is the same for all three types: product grade A (ISO 4759-
 src/screws.html                  # thin entry page
 src/calcs/screws/
   data/types.ts                  # Dim, ScrewSize, ScrewType
+  data/helpers.ts                # columns(), LENGTH_SERIES, lengthRange()
   data/iso4762.ts                # dimension tables + sources comment
   data/din7991.ts
   data/iso7380-1.ts
+  data/threads.ts                # fine pitches by size
   data/index.ts                  # screw type metadata (names, standards) + lookups
-  data.test.ts                   # data sanity checks + spot checks against sources
+  data/data.test.ts              # data sanity checks + spot checks against sources
   calc.ts                        # pure functions: thread length, length tolerance,
-                                 #   drawing geometry (outlines in mm), tolerance formatting
+                                 #   tolerance formatting
   calc.test.ts
-  App.svelte                     # selectors, layout, table
-  FrontView.svelte               # SVG front view
-  TopView.svelte                 # SVG top view
-  Dimension.svelte               # linear/diameter/angle dimension with arrows and label
+  selection.ts                   # makes any type/size/length input valid (+ test)
+  table.ts                       # dimension table rows and tooltip text (+ test)
+  App.svelte                     # selectors, page layout
+  DimensionTable.svelte          # dimension table with hover highlight and tooltips
   main.ts
+  drawing/
+    geometry.ts                  # drawing geometry (outlines in mm), plain run for the cut (+ test)
+    dimensionStyle.ts            # generic dimensioning style: fonts, arrows, label placement
+    layout.ts                    # screw labels, pads, scale and cut for both views (+ test)
+    Drawing.svelte               # measures the width and lays out both views
+    FrontView.svelte             # SVG front view
+    TopView.svelte               # SVG top view
+    Dimension.svelte             # linear/angle dimension with arrows and label
 src/lib/
   url.ts                         # read/write query-string state (generic, reusable)
   format.ts                      # number formatting (trim trailing zeros, sign, − minus)
@@ -90,7 +100,7 @@ src/lib/
 src/home/Home.svelte             # add a card for the calculator
 ```
 
-`Dimension.svelte` may later move to `src/lib/components/` if another calculator needs dimensioned drawings. It stays local until then.
+`Dimension.svelte` (with `dimensionStyle.ts`, which has no screw code) may later move to `src/lib/` if another calculator needs dimensioned drawings. It stays local until then.
 
 ## Calculation (`calc.ts`)
 
