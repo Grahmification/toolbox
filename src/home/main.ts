@@ -1,3 +1,5 @@
+import '../styles/base.css';
+import '../styles/components.css';
 import { mount } from 'svelte';
 import Home from './Home.svelte';
 
