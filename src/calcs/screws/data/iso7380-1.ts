@@ -10,7 +10,8 @@
 // - Fully threaded lengths: no source gives them. ISO 7380-1 uses the same b as ISO 4762, so
 //   the ISO 4762 cutoffs are assumed.
 
-import { columns, lengthRange } from './helpers';
+import { columns } from '../../../lib/dims/columns';
+import { lengthRange } from './helpers';
 import type { ScrewSize } from './types';
 
 const SIZES = ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12'];

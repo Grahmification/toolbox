@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { drawValue } from '../calc';
+import { drawValue } from '../../../lib/dims/dim';
+import { minorDiameter } from '../../../lib/dims/threads';
 import { getScrew, SCREW_TYPES } from '../data';
 import {
   buttonDome,
   frontGeometry,
-  minorDiameter,
   outlineRadius,
   plainRun,
   topGeometry,

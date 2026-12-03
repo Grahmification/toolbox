@@ -1,29 +1,10 @@
 // Rows of the dimension table under the drawing.
 
+import type { Row } from '../../lib/components/DimensionTable.svelte';
+import { finePitchNote } from '../../lib/dims/threads';
 import { formatNumber } from '../../lib/format';
 import { lengthTolerance, threadLength } from './calc';
-import { finePitches, type Dim, type ScrewSize, type ScrewType } from './data';
-
-export interface Row {
-  readonly symbol: string;
-  readonly description: string;
-  /** Name of the dimension in the drawing, for rows that are drawn. */
-  readonly name?: string;
-  readonly dim?: Dim;
-  /** Text for the nominal column instead of a number, for rows without limits. */
-  readonly text?: string;
-  /** Muted note after the description. */
-  readonly note?: string;
-  /** What the dimension is, shown as a tooltip on rows the drawing doesn't show. */
-  readonly hint?: string;
-  readonly unit?: string;
-}
-
-/** Lists the fine pitches for a size, if any: the drawing and table are for coarse pitch. */
-function fineNote(size: string): string | undefined {
-  const fine = finePitches(size);
-  return fine.length ? `coarse; fine: ${fine.map((p) => formatNumber(p)).join(', ')}` : undefined;
-}
+import type { ScrewSize, ScrewType } from './data';
 
 /** The table rows for a screw of nominal length `l`, skipping dimensions it doesn't have. */
 export function dimensionRows(type: ScrewType, screw: ScrewSize, l: number): Row[] {
@@ -34,7 +15,7 @@ export function dimensionRows(type: ScrewType, screw: ScrewSize, l: number): Row
       description: 'Thread',
       name: 'd',
       text: `${screw.size} × ${formatNumber(screw.pitch)} – 6g`,
-      note: fineNote(screw.size),
+      note: finePitchNote(screw.size),
     },
     {
       symbol: 'l',

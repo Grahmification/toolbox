@@ -2,7 +2,9 @@
 // the head (x = 0) to the tip, y is the distance from the axis (positive up). Top view: centred
 // on the axis, looking at the head.
 
-import { drawValue, threadLength } from '../calc';
+import { drawValue } from '../../../lib/dims/dim';
+import { minorDiameter } from '../../../lib/dims/threads';
+import { threadLength } from '../calc';
 import type { ScrewSize, ScrewType } from '../data';
 
 export interface Point {
@@ -12,11 +14,6 @@ export interface Point {
 
 /** A straight line between two points. */
 export type Segment = readonly [Point, Point];
-
-/** Approximate minor diameter of an external metric thread, as usually drawn: d − 1.22687·P. */
-export function minorDiameter(screw: ScrewSize): number {
-  return screw.d - 1.22687 * screw.pitch;
-}
 
 /**
  * Top edge chamfer of a cap head. The standard only says the edge is chamfered or rounded,

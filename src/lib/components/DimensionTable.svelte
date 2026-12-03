@@ -1,24 +1,37 @@
+<script lang="ts" module>
+  import type { Dim } from '../dims/dim';
+
+  /** A row of the dimension table. */
+  export interface Row {
+    readonly symbol: string;
+    readonly description: string;
+    /** Name of the dimension in the drawing, for rows that are drawn. */
+    readonly name?: string;
+    readonly dim?: Dim;
+    /** Text for the nominal column instead of a number, for rows without limits. */
+    readonly text?: string;
+    /** Muted note after the description. */
+    readonly note?: string;
+    /** What the dimension is, shown as a tooltip on rows the drawing doesn't show. */
+    readonly hint?: string;
+    readonly unit?: string;
+  }
+</script>
+
 <script lang="ts">
-  // Table of the screw's dimensions. Drawn rows highlight together with the drawing; the others
+  // Table of a fastener's dimensions. Drawn rows highlight together with the drawing; the others
   // explain themselves in a tooltip.
-  import { formatNumber } from '../../lib/format';
-  import type { ScrewSize, ScrewType } from './data';
-  import { dimensionRows, type Row } from './table';
+  import { formatNumber } from '../format';
 
   interface Props {
-    type: ScrewType;
-    screw: ScrewSize;
-    /** Nominal length, mm. */
-    l: number;
+    rows: readonly Row[];
     /** Name of the dimension highlighted in both the drawing and the table. */
     active?: string | null;
     /** Called with a drawn row's name on hover, and null when the pointer leaves. */
     onactive?: (name: string | null) => void;
   }
 
-  let { type, screw, l, active = null, onactive }: Props = $props();
-
-  const rows = $derived(dimensionRows(type, screw, l));
+  let { rows, active = null, onactive }: Props = $props();
 
   // One tooltip for the table, positioned in the panel rather than the table's scrolling
   // wrapper so it isn't clipped. Shown on hover, and on focus for keyboards and touch.

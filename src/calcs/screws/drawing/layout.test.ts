@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { drawValue } from '../calc';
+import { drawValue } from '../../../lib/dims/dim';
+import { endLabelReach, estimateWidths, labelWidth } from '../../../lib/drawing/dimensionStyle';
 import { getScrew, SCREW_TYPES } from '../data';
-import { endLabelReach, estimateWidths, labelWidth } from './dimensionStyle';
 import { plainRun } from './geometry';
 import {
   cutX,

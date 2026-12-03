@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { finePitches, getScrew, SCREW_TYPES, type Dim } from '.';
-import { columns, lengthRange } from './helpers';
+import { finePitches } from '../../../lib/dims/threads';
+import { getScrew, SCREW_TYPES, type Dim } from '.';
+import { lengthRange } from './helpers';
 
 /** Largest and smallest values a dimension can take, whichever fields are set. */
 const upper = (dim: Dim) => dim.max ?? dim.nom ?? dim.min ?? NaN;
@@ -121,18 +122,7 @@ describe('spot checks against the sources', () => {
   });
 });
 
-describe('table helpers', () => {
-  it('turns rows into columns', () => {
-    expect(columns({ a: [1, 2], b: [3, 4] }, 2)).toEqual([
-      { a: 1, b: 3 },
-      { a: 2, b: 4 },
-    ]);
-  });
-
-  it('rejects rows of the wrong length', () => {
-    expect(() => columns({ a: [1, 2], b: [3] }, 2)).toThrow(/'b'/);
-  });
-
+describe('length helpers', () => {
   it('picks lengths from the preferred series', () => {
     expect(lengthRange(16, 40)).toEqual([16, 20, 25, 30, 35, 40]);
   });
@@ -148,12 +138,5 @@ describe('finePitches', () => {
         expect(fine).toEqual([...fine].sort((a, b) => b - a));
       }
     }
-  });
-
-  it('gives the common fine pitches', () => {
-    expect(finePitches('M8')).toEqual([1]);
-    expect(finePitches('M10')).toEqual([1.25, 1]);
-    expect(finePitches('M12')).toEqual([1.5, 1.25]);
-    expect(finePitches('M6')).toEqual([]);
   });
 });

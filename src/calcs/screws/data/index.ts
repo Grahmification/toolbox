@@ -4,12 +4,13 @@ import { ISO7380_1 } from './iso7380-1';
 import type { ScrewSize, ScrewType } from './types';
 
 export type { Dim, ScrewSize, ScrewType } from './types';
-export { finePitches } from './threads';
 
 export interface ScrewTypeInfo {
   readonly type: ScrewType;
-  /** Short name for selectors. */
+  /** Full name, for the page title. */
   readonly name: string;
+  /** Short name for the type selector, shown with the standard. */
+  readonly label: string;
   readonly standard: string;
   /** The older or newer standard people may know it by. */
   readonly related: string;
@@ -20,6 +21,7 @@ export const SCREW_TYPES: readonly ScrewTypeInfo[] = [
   {
     type: 'iso4762',
     name: 'Socket head cap screw',
+    label: 'Cap head',
     standard: 'ISO 4762',
     related: 'Replaces DIN 912',
     sizes: ISO4762,
@@ -27,6 +29,7 @@ export const SCREW_TYPES: readonly ScrewTypeInfo[] = [
   {
     type: 'din7991',
     name: 'Countersunk (flat head) screw',
+    label: 'Countersunk',
     standard: 'DIN 7991',
     related: 'Replaced by ISO 10642, which has slightly different dimensions',
     sizes: DIN7991,
@@ -34,6 +37,7 @@ export const SCREW_TYPES: readonly ScrewTypeInfo[] = [
   {
     type: 'iso7380-1',
     name: 'Button head screw',
+    label: 'Button head',
     standard: 'ISO 7380-1',
     related: 'Replaces ISO 7380',
     sizes: ISO7380_1,
