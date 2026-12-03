@@ -1,0 +1,156 @@
+/* Loaded first on every page. Declares the cascade layer order for all our stylesheets:
+   a rule in a later layer wins over an earlier one whatever its specificity, so page styles
+   override components, which override the base.
+     base        tokens, element defaults, utilities         (this file)
+     components  shared UI pieces                            (components.css)
+     pages       styles for one page or calculator
+   Styles scoped inside a .svelte component are unlayered, so they win over all three. */
+@layer base, components, pages;
+
+@layer base {
+  /* ---------------------------------------------------------------------------
+     Theme tokens. Light by default, dark via prefers-color-scheme.
+     Dark backgrounds, text and accent follow the main site (grahmification.github.io).
+     --------------------------------------------------------------------------- */
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface: #ffffff;
+    --surface-2: #f2f2f2;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --border: rgba(11, 11, 11, 0.12);
+    --accent: #0056b2;
+    --accent-wash: rgba(0, 86, 178, 0.1);
+    --on-accent: #ffffff;
+    /* Hover colour for links and non-primary controls; the main site's orange, same in both themes. */
+    --highlight: #d2603a;
+    --error: #b42318;
+    --error-wash: rgba(220, 60, 61, 0.1);
+    --warn: #b54708;
+
+    /* Plots and diagrams */
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+
+    /* Controls (buttons, inputs): their own fill and a stronger edge so they stand out from the
+       surface they sit on. */
+    --control: #eef0f3;
+    --control-hover: #e2e5ea;
+    --control-active: #d6dae0;
+    --control-border: rgba(11, 11, 11, 0.24);
+    --control-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    --input-bg: #ffffff;
+
+    --radius: 8px;
+    --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #1b1b1e;
+      --surface: #27282b;
+      --surface-2: #303136;
+      --text-primary: #d1d1d1;
+      --text-secondary: #9fa2a6;
+      --border: #35353c;
+      --accent: #8ab4f8;
+      --accent-wash: rgba(138, 180, 248, 0.16);
+      --on-accent: #1b1b1e;
+      --error: #f97066;
+      --error-wash: rgba(235, 98, 99, 0.15);
+      --warn: #fdb022;
+
+      --grid: #3a3b40;
+      --axis: #55575d;
+
+      --control: #3a3b41;
+      --control-hover: #45464d;
+      --control-active: #505159;
+      --control-border: #55565e;
+      --control-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --input-bg: #1b1b1e;
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+     Element defaults
+     --------------------------------------------------------------------------- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text-primary);
+    background: var(--page);
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 2px;
+  }
+
+  a:hover {
+    color: var(--highlight);
+    text-decoration-color: currentColor;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------------------------------------------------------------------------
+     Utilities
+     --------------------------------------------------------------------------- */
+  .muted {
+    color: var(--text-secondary);
+  }
+
+  .small-text {
+    font-size: 13px;
+  }
+
+  /* Numbers that line up in columns and don't jiggle as they change. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
