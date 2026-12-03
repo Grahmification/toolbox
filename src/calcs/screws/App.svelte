@@ -3,8 +3,8 @@
   import Header from '../../lib/components/Header.svelte';
   import { formatNumber } from '../../lib/format';
   import { numberParam, readParams, writeParams } from '../../lib/url';
-  import { lengthTolerance, threadLabel, threadLength } from './calc';
-  import { getScrewType, SCREW_TYPES, type Dim, type ScrewType } from './data';
+  import { lengthTolerance, threadLength } from './calc';
+  import { finePitches, getScrewType, SCREW_TYPES, type Dim, type ScrewType } from './data';
   import Drawing from './Drawing.svelte';
   import { resolveSelection } from './selection';
 
@@ -39,7 +39,15 @@
     dim?: Dim;
     /** Text for the nominal column instead of a number, for rows without limits. */
     text?: string;
+    /** Muted note after the description. */
+    note?: string;
     unit?: string;
+  }
+
+  /** Lists the fine pitches for a size, if any: the drawing and table are for coarse pitch. */
+  function fineNote(size: string): string | undefined {
+    const fine = finePitches(size);
+    return fine.length ? `coarse; fine: ${fine.map((p) => formatNumber(p)).join(', ')}` : undefined;
   }
 
   const rows = $derived.by((): Row[] => {
@@ -49,9 +57,9 @@
         symbol: 'd',
         description: 'Thread',
         name: 'd',
-        text: threadLabel(screw),
+        text: `${screw.size} × ${formatNumber(screw.pitch)} – 6g`,
+        note: fineNote(screw.size),
       },
-      { symbol: 'P', description: 'Thread pitch', dim: { nom: screw.pitch } },
       {
         symbol: 'l',
         description: type === 'din7991' ? 'Length, including head' : 'Length',
@@ -167,7 +175,10 @@
               <th scope="row" class="sym">
                 {row.symbol[0]}<sub>{row.symbol.slice(1)}</sub>
               </th>
-              <td class="desc">{row.description}</td>
+              <td class="desc">
+                {row.description}
+                {#if row.note}<span class="muted note">({row.note})</span>{/if}
+              </td>
               {#if row.text !== undefined}
                 <td class="n" colspan="3">{row.text}</td>
               {:else}
@@ -262,6 +273,10 @@
   .desc {
     width: 100%;
     white-space: normal;
+  }
+
+  .note {
+    font-size: 13px;
   }
 
   .n {

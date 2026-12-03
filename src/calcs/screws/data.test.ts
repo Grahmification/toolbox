@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getScrew, SCREW_TYPES, type Dim } from './data';
+import { finePitches, getScrew, SCREW_TYPES, type Dim } from './data';
 import { columns, lengthRange } from './data/table';
 
 /** Largest and smallest values a dimension can take, whichever fields are set. */
@@ -135,5 +135,25 @@ describe('table helpers', () => {
 
   it('picks lengths from the preferred series', () => {
     expect(lengthRange(16, 40)).toEqual([16, 20, 25, 30, 35, 40]);
+  });
+});
+
+describe('finePitches', () => {
+  it('lists finer pitches than the coarse one, largest first, for M8 and up only', () => {
+    for (const { sizes } of SCREW_TYPES) {
+      for (const screw of sizes) {
+        const fine = finePitches(screw.size);
+        expect(fine.length > 0).toBe(screw.d >= 8);
+        for (const p of fine) expect(p).toBeLessThan(screw.pitch);
+        expect(fine).toEqual([...fine].sort((a, b) => b - a));
+      }
+    }
+  });
+
+  it('gives the common fine pitches', () => {
+    expect(finePitches('M8')).toEqual([1]);
+    expect(finePitches('M10')).toEqual([1.25, 1]);
+    expect(finePitches('M12')).toEqual([1.5, 1.25]);
+    expect(finePitches('M6')).toEqual([]);
   });
 });
