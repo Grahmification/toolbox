@@ -24,7 +24,7 @@ export default defineConfig({
     // Keep the output in the repo root. Vite won't clear a folder outside root without emptyOutDir.
     outDir: '../dist',
     emptyOutDir: true,
-    rollupOptions: { input },
+    rolldownOptions: { input },
   },
   test: {
     // Relative to root (src/).
