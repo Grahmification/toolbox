@@ -346,6 +346,31 @@ export function frontGeometry(type: ScrewType, screw: ScrewSize, l: number): Fro
   };
 }
 
+/** A stretch along the screw axis, mm from the head top. */
+export interface Run {
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * Longest stretch of the front view that is a plain cylinder with no edges across it: the
+ * unthreaded shank, or the thread between its end and the tip chamfer. A long screw can be
+ * drawn shortened by cutting a piece out of it.
+ */
+export function plainRun(type: ScrewType, screw: ScrewSize, l: number): Run {
+  const { ref } = frontGeometry(type, screw, l);
+  const headEnd = ref.headBottom + (type === 'din7991' ? 0 : drawValue(screw.r));
+  const tipStart = ref.tip - (ref.majorRadius - ref.minorRadius);
+  const runs: Run[] =
+    ref.threadEnd === null
+      ? [{ from: headEnd, to: tipStart }]
+      : [
+          { from: headEnd, to: ref.threadEnd },
+          { from: ref.threadEnd, to: tipStart },
+        ];
+  return runs.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a));
+}
+
 export interface TopGeometry {
   /** Head outline radius (visible). */
   readonly headRadius: number;

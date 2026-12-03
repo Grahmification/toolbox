@@ -8,7 +8,7 @@
   import Drawing from './Drawing.svelte';
   import { resolveSelection } from './selection';
 
-  /** Short labels for the type selector. */
+  /** Short names for the type selector, shown with the standard. */
   const TYPE_LABELS: Record<ScrewType, string> = {
     iso4762: 'Cap head',
     din7991: 'Countersunk',
@@ -59,7 +59,7 @@
         dim: lengthTolerance(l),
       },
       b === null
-        ? { symbol: 'b', description: 'Thread length', text: 'Threaded to the head' }
+        ? { symbol: 'b', description: 'Thread length', text: 'Fully threaded' }
         : { symbol: 'b', description: 'Thread length (reference)', name: 'b', dim: { nom: b } },
       { symbol: 'dk', description: 'Head diameter', name: 'dk', dim: screw.dk },
       { symbol: 'k', description: 'Head height', name: 'k', dim: screw.k },
@@ -91,21 +91,19 @@
 
 <main class="page">
   <section class="panel controls" aria-label="Screw">
-    <div class="field">
-      <span class="label" id="type-label">Type</span>
-      <div class="segmented" role="group" aria-labelledby="type-label">
+    <label class="field">
+      <span class="label">Type</span>
+      <select
+        name="type"
+        class="input"
+        value={type}
+        onchange={(e) => select({ type: e.currentTarget.value })}
+      >
         {#each SCREW_TYPES as t (t.type)}
-          <button
-            type="button"
-            aria-pressed={t.type === type}
-            title="{t.name}, {t.standard}"
-            onclick={() => select({ type: t.type })}
-          >
-            {TYPE_LABELS[t.type]}
-          </button>
+          <option value={t.type}>{TYPE_LABELS[t.type]} ({t.standard})</option>
         {/each}
-      </div>
-    </div>
+      </select>
+    </label>
 
     <label class="field">
       <span class="label">Size</span>
@@ -189,8 +187,8 @@
   Dimensions compiled from public supplier data. Check against the standard before relying on them
   for critical work. The length tolerance is js15 (product grade A).
   {#if type === 'iso7380-1'}
-    The standard lengths and the lengths that are threaded to the head are the least certain data
-    for button head screws.
+    The standard lengths and which lengths are fully threaded are the least certain data for button
+    head screws.
   {/if}
 </footer>
 

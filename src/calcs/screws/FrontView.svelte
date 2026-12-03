@@ -1,13 +1,21 @@
 <script lang="ts">
   // Front view: the screw from the side, head on the left, with its dimensions.
-  import { buttonDome, drawValue, frontGeometry, outlineRadius, type Point } from './calc';
+  import {
+    buttonDome,
+    drawValue,
+    frontGeometry,
+    outlineRadius,
+    type Point,
+    type Run,
+  } from './calc';
   import type { ScrewSize, ScrewType } from './data';
   import Dimension, { type DimShape, type Pt } from './Dimension.svelte';
   import {
     FIRST_ROW,
     ROW,
     angleArc,
-    frontDkLineX,
+    cutX,
+    CUT_GAP,
     headTopEdge,
     screwLabels,
     type Pads,
@@ -24,11 +32,13 @@
     /** px per mm. */
     scale: number;
     pads: Pads;
+    /** Piece cut out to shorten a long screw (mm), or null. */
+    cut?: Run | null;
     active?: string | null;
     onactive?: (name: string | null) => void;
   }
 
-  let { type, screw, l, scale, pads, active = null, onactive }: Props = $props();
+  let { type, screw, l, scale, pads, cut = null, active = null, onactive }: Props = $props();
 
   // Unique ids for the gradients and clip path, since several drawings can be on one page.
   const uid = $props.id();
@@ -37,11 +47,15 @@
   const ref = $derived(geom.ref);
   const rk = $derived(ref.headRadius);
 
-  // mm (y up, from the axis) to px (y down).
-  const X = (x: number) => pads.left + x * scale;
+  // mm (y up, from the axis) to px (y down). The body is drawn whole with BX; for a shortened
+  // screw it's drawn twice, each copy clipped to one side of the cut and the far one shifted
+  // left. Dimensions and the centre line use X, which skips the cut.
+  const BX = (x: number) => pads.left + x * scale;
+  const X = (x: number) => pads.left + cutX(x, scale, cut);
   const Y = (y: number) => pads.top + (rk - y) * scale;
   const P = (p: Point): Pt => ({ x: X(p.x), y: Y(p.y) });
-  const points = (ps: readonly Point[]) => ps.map((p) => `${X(p.x)},${Y(p.y)}`).join(' ');
+  const BP = (p: Point): Pt => ({ x: BX(p.x), y: Y(p.y) });
+  const points = (ps: readonly Point[]) => ps.map((p) => `${BX(p.x)},${Y(p.y)}`).join(' ');
 
   // Shading: the body is cut into slices along the axis, each shaded as a cylinder of its own
   // radius and clipped to the outline, so the highlight follows cones, domes and chamfers. Only
@@ -77,20 +91,55 @@
     const rd = ref.majorRadius;
     const lines: [Pt, Pt][] = [];
     for (let x = threadStart; x < ref.tip; x += p) {
-      lines.push([P({ x, y: rd }), P({ x: x + p / 2, y: -rd })]);
+      lines.push([BP({ x, y: rd }), BP({ x: x + p / 2, y: -rd })]);
     }
     return lines;
   });
 
-  const width = $derived(pads.left + ref.tip * scale + pads.right);
+  const width = $derived(X(ref.tip) + pads.right);
   const height = $derived(pads.top + 2 * rk * scale + pads.bottom);
+
+  // Break lines for a shortened screw: a thin S-shaped wave across the shank at the end of each
+  // piece. Each piece is clipped along the same wave.
+  const cutLines = $derived.by(() => {
+    if (!cut) return null;
+    const top = Y(ref.majorRadius);
+    const h = 2 * ref.majorRadius * scale;
+    const amp = Math.min(3, h * 0.12);
+    const wave = (x0: number) =>
+      Array.from({ length: 17 }, (_, i) => ({
+        x: x0 + amp * Math.sin((2 * Math.PI * i) / 16),
+        y: top + (h * i) / 16,
+      }));
+    const left = wave(BX(cut.from));
+    const right = wave(BX(cut.from) + CUT_GAP);
+    const far = 1e5;
+    const clip = (edge: Pt[], outside: number) =>
+      [
+        { x: outside, y: -far },
+        { x: edge[0]!.x, y: -far },
+        ...edge,
+        { x: edge.at(-1)!.x, y: far },
+        { x: outside, y: far },
+      ]
+        .map((p) => `${p.x},${p.y}`)
+        .join(' ');
+    return {
+      left,
+      right,
+      leftClip: clip(left, -far),
+      rightClip: clip(right, far),
+      shift: X(cut.to) - BX(cut.to),
+    };
+  });
+  const line = (ps: readonly Pt[]) => ps.map((p) => `${p.x},${p.y}`).join(' ');
 
   const labels = $derived(screwLabels(type, screw, l));
 
   const dims = $derived.by(() => {
     const k = ref.headBottom;
     const countersunk = type === 'din7991';
-    const { topY, dkX } = headTopEdge(type, screw);
+    const topY = headTopEdge(type, screw);
     const row1 = Y(rk) - FIRST_ROW;
     const row2 = row1 - ROW;
     const chamferX = ref.tip - (ref.majorRadius - ref.minorRadius);
@@ -107,6 +156,7 @@
           a: P({ x: 0, y: topY }),
           b: P({ x: k, y: countersunk ? ref.majorRadius : rk }),
           at: row1,
+          labelSide: 'end',
         },
       },
       {
@@ -123,17 +173,7 @@
           a: P({ x: 0, y: -topY }),
           b: P({ x: ref.socketDepth, y: -ref.socketHalfWidth }),
           at: Y(-rk) + FIRST_ROW,
-        },
-      },
-      {
-        name: 'dk',
-        label: labels.dk,
-        shape: {
-          kind: 'linear',
-          dir: 'v',
-          a: P({ x: dkX, y: rk }),
-          b: P({ x: dkX, y: -rk }),
-          at: X(0) + frontDkLineX(type, screw, scale),
+          labelSide: 'end',
         },
       },
       {
@@ -182,6 +222,59 @@
   });
 </script>
 
+{#snippet body()}
+  <g clip-path="url(#{uid}-clip)">
+    {#each slices as slice, i (i)}
+      <rect
+        x={BX(slice.x0) - 0.3}
+        y={Y(slice.r)}
+        width={(slice.x1 - slice.x0) * scale + 0.6}
+        height={2 * slice.r * scale}
+        fill="url(#{uid}-metal)"
+      />
+    {/each}
+    {#if type === 'iso7380-1'}
+      <rect
+        x={BX(0)}
+        y={Y(rk)}
+        width={buttonDome(screw).edgeX * scale}
+        height={2 * rk * scale}
+        fill="url(#{uid}-rim)"
+      />
+    {:else if type === 'din7991'}
+      <!-- The cone faces the shank, away from the light. -->
+      {@const c = drawValue(screw.c ?? { nom: 0 })}
+      <rect
+        class="cone-shade"
+        x={BX(c)}
+        y={Y(rk)}
+        width={(ref.headBottom - c) * scale}
+        height={2 * rk * scale}
+      />
+    {/if}
+    <rect
+      class="thread-shade"
+      x={BX(threadStart)}
+      y={Y(ref.majorRadius)}
+      width={(ref.tip - threadStart) * scale}
+      height={2 * ref.majorRadius * scale}
+    />
+    {#each threadLines as [p, q], i (i)}
+      <line class="thread-line" x1={p.x} y1={p.y} x2={q.x} y2={q.y} />
+    {/each}
+  </g>
+  <polygon class="visible" points={points(geom.outline)} />
+  {#each geom.edges as [p, q], i (i)}
+    <line class="visible" x1={BX(p.x)} y1={Y(p.y)} x2={BX(q.x)} y2={Y(q.y)} />
+  {/each}
+  {#each geom.thread as [p, q], i (i)}
+    <line class="thin" x1={BX(p.x)} y1={Y(p.y)} x2={BX(q.x)} y2={Y(q.y)} />
+  {/each}
+  {#each geom.socket as socketLine, i (i)}
+    <polyline class="hidden" points={points(socketLine)} />
+  {/each}
+{/snippet}
+
 <svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label="Front view">
   <defs>
     <!-- Metal, lit from above: stretched over each slice's own diameter. -->
@@ -199,58 +292,26 @@
     <clipPath id="{uid}-clip">
       <polygon points={points(geom.outline)} />
     </clipPath>
-  </defs>
-  <g clip-path="url(#{uid}-clip)">
-    {#each slices as slice, i (i)}
-      <rect
-        x={X(slice.x0) - 0.3}
-        y={Y(slice.r)}
-        width={(slice.x1 - slice.x0) * scale + 0.6}
-        height={2 * slice.r * scale}
-        fill="url(#{uid}-metal)"
-      />
-    {/each}
-    {#if type === 'iso7380-1'}
-      <rect
-        x={X(0)}
-        y={Y(rk)}
-        width={buttonDome(screw).edgeX * scale}
-        height={2 * rk * scale}
-        fill="url(#{uid}-rim)"
-      />
-    {:else if type === 'din7991'}
-      <!-- The cone faces the shank, away from the light. -->
-      {@const c = drawValue(screw.c ?? { nom: 0 })}
-      <rect
-        class="cone-shade"
-        x={X(c)}
-        y={Y(rk)}
-        width={(ref.headBottom - c) * scale}
-        height={2 * rk * scale}
-      />
+    {#if cutLines}
+      <clipPath id="{uid}-left">
+        <polygon points={cutLines.leftClip} />
+      </clipPath>
+      <clipPath id="{uid}-right">
+        <polygon points={cutLines.rightClip} />
+      </clipPath>
     {/if}
-    <rect
-      class="thread-shade"
-      x={X(threadStart)}
-      y={Y(ref.majorRadius)}
-      width={(ref.tip - threadStart) * scale}
-      height={2 * ref.majorRadius * scale}
-    />
-    {#each threadLines as [p, q], i (i)}
-      <line class="thread-line" x1={p.x} y1={p.y} x2={q.x} y2={q.y} />
-    {/each}
-  </g>
+  </defs>
+  {#if cutLines}
+    <g clip-path="url(#{uid}-left)">{@render body()}</g>
+    <g clip-path="url(#{uid}-right)">
+      <g transform="translate({cutLines.shift} 0)">{@render body()}</g>
+    </g>
+    <polyline class="thin" points={line(cutLines.left)} />
+    <polyline class="thin" points={line(cutLines.right)} />
+  {:else}
+    {@render body()}
+  {/if}
   <line class="centre" x1={X(0) - 8} y1={Y(0)} x2={X(ref.tip) + 8} y2={Y(0)} />
-  <polygon class="visible" points={points(geom.outline)} />
-  {#each geom.edges as [p, q], i (i)}
-    <line class="visible" x1={X(p.x)} y1={Y(p.y)} x2={X(q.x)} y2={Y(q.y)} />
-  {/each}
-  {#each geom.thread as [p, q], i (i)}
-    <line class="thin" x1={X(p.x)} y1={Y(p.y)} x2={X(q.x)} y2={Y(q.y)} />
-  {/each}
-  {#each geom.socket as line, i (i)}
-    <polyline class="hidden" points={points(line)} />
-  {/each}
   {#each dims as dim (dim.name)}
     <Dimension {...dim} {active} {onactive} />
   {/each}

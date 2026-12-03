@@ -24,16 +24,32 @@
   const layout = $derived(width > 0 ? drawingLayout(type, screw, l, width, { gap: GAP }) : null);
 </script>
 
-<div class="drawing" bind:clientWidth={width}>
+<div class="drawing">
+  <!-- Width is measured on an empty element: measuring .drawing itself would trigger "ResizeObserver
+       loop" errors, because its height changes as the views re-render inside the observer callback. -->
+  <div class="sizer" bind:clientWidth={width}></div>
   {#if layout}
     <div class="views" class:stacked={layout.stacked} style:gap="{GAP}px">
       <TopView {type} {screw} scale={layout.scale} pads={layout.top} {active} {onactive} />
-      <FrontView {type} {screw} {l} scale={layout.scale} pads={layout.front} {active} {onactive} />
+      <FrontView
+        {type}
+        {screw}
+        {l}
+        scale={layout.scale}
+        pads={layout.front}
+        cut={layout.cut}
+        {active}
+        {onactive}
+      />
     </div>
   {/if}
 </div>
 
 <style>
+  .sizer {
+    height: 0;
+  }
+
   .views {
     display: flex;
     justify-content: center;

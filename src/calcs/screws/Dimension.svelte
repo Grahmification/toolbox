@@ -9,7 +9,8 @@
    * What a dimension measures, in px:
    * - `linear`: the horizontal (`h`) or vertical (`v`) distance between features `a` and `b`,
    *   with the dimension line at y = `at` (h) or x = `at` (v). The label is horizontal, in a gap
-   *   in the line if it fits, otherwise beside the line on the side away from the features.
+   *   in the line if it fits, otherwise beside the line on the side away from the features, or
+   *   with `labelSide: 'end'` (horizontal only) on the line past the right arrow.
    * - `angle`: an arc centred on `center` from angle `from` to `to` (degrees, anticlockwise from
    *   +x as seen on screen), with extension lines from features `a` and `b` on the two legs.
    */
@@ -20,6 +21,7 @@
         readonly a: Pt;
         readonly b: Pt;
         readonly at: number;
+        readonly labelSide?: 'end';
       }
     | {
         readonly kind: 'angle';
@@ -46,6 +48,8 @@
     SMALL_FONT,
     SYMBOL_SPACE,
     TEXT_PAD,
+    arrowsInside,
+    endTail,
     fitsInLine,
     estimateWidths,
     labelWidth,
@@ -104,7 +108,14 @@
    * ANSI style: text is always horizontal. It sits in a gap in the dimension line when it fits,
    * otherwise beside the line on the side away from the features.
    */
-  function linear(dir: 'h' | 'v', a: Pt, b: Pt, at: number, labelW: number): Drawn {
+  function linear(
+    dir: 'h' | 'v',
+    a: Pt,
+    b: Pt,
+    at: number,
+    labelW: number,
+    labelSide?: 'end',
+  ): Drawn {
     // Work in (along, across) coordinates: along the dimension line, and across it.
     const along = (p: Pt) => (dir === 'h' ? p.x : p.y);
     const across = (p: Pt) => (dir === 'h' ? p.y : p.x);
@@ -136,11 +147,22 @@
     }
 
     // Arrows inside if they fit, otherwise outside pointing in.
-    const inside = u2 - u1 >= 2 * ARROW + 4;
+    const inside = arrowsInside(u2 - u1);
     const lead = inside ? 0 : ARROW + 8;
     const sign = inside ? 1 : -1;
     const away = Math.sign(at - (across(a) + across(b)) / 2) || -1;
     const arrows = [arrow(pt(u1, at), pt(-sign, 0)), arrow(pt(u2, at), pt(sign, 0))];
+    if (dir === 'h' && labelSide === 'end') {
+      // The line runs on past the right arrow, with the label on it.
+      const tail = endTail(u2 - u1);
+      return {
+        path: segment(u1 - lead, u2 + tail),
+        extensions,
+        arrows,
+        labelAt: { x: u2 + tail + TEXT_PAD, y: at + MIDDLE },
+        align: 'start',
+      };
+    }
     let labelAt: Pt;
     let align: Align = 'middle';
     if (dir === 'h') {
@@ -207,7 +229,7 @@
   const devX = $derived(mainX + widths.main + DEV_SPACE);
   const drawn = $derived(
     shape.kind === 'linear'
-      ? linear(shape.dir, shape.a, shape.b, shape.at, total)
+      ? linear(shape.dir, shape.a, shape.b, shape.at, total, shape.labelSide)
       : angle(shape.center, shape.radius, shape.from, shape.to, shape.a, shape.b),
   );
 
