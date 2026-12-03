@@ -69,13 +69,20 @@
   ]);
 </script>
 
-<svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label="Top view">
+<svg
+  class="part-view"
+  {width}
+  {height}
+  viewBox="0 0 {width} {height}"
+  role="img"
+  aria-label="Top view"
+>
   <defs>
     <!-- Lit from the top left, like the side view. -->
     <radialGradient id="{uid}-face" cx="0.38" cy="0.32" r="0.75">
-      <stop offset="0" class="m-light" />
-      <stop offset="0.55" class="m-mid" />
-      <stop offset="1" class="m-dark" />
+      <stop offset="0" style:stop-color="var(--metal-1)" />
+      <stop offset="0.55" style:stop-color="var(--metal-3)" />
+      <stop offset="1" style:stop-color="var(--metal-6)" />
     </radialGradient>
   </defs>
   <!-- Chamfered corners, then the flat bearing face, the countersink and the hole. -->
@@ -96,69 +103,15 @@
 </svg>
 
 <style>
-  svg {
-    display: block;
-    overflow: visible;
-    --m-light: #f1f3f5;
-    --m-mid: #c3c8ce;
-    --m-dark: #8d939b;
-    --chamfer: #a9aeb5;
-    --countersink: #7d838b;
-    --hole: #2a2d31;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    svg {
-      --m-light: #7a808a;
-      --m-mid: #555a62;
-      --m-dark: #3a3e44;
-      --chamfer: #484c53;
-      --countersink: #2c2f34;
-      --hole: #111214;
-    }
-  }
-
-  .m-light {
-    stop-color: var(--m-light);
-  }
-  .m-mid {
-    stop-color: var(--m-mid);
-  }
-  .m-dark {
-    stop-color: var(--m-dark);
-  }
-
   .chamfer {
-    fill: var(--chamfer);
+    fill: var(--metal-4);
   }
 
   .countersink {
-    fill: var(--countersink);
+    fill: var(--metal-7);
   }
 
   .hole {
-    fill: var(--hole);
-  }
-
-  .visible,
-  .thin,
-  .centre {
-    fill: none;
-    stroke: var(--text-primary);
-    stroke-linejoin: round;
-  }
-
-  .visible {
-    stroke-width: 1.5;
-  }
-
-  .thin {
-    stroke-width: 0.75;
-  }
-
-  .centre {
-    stroke: var(--text-secondary);
-    stroke-width: 0.6;
-    stroke-dasharray: 12 3 2 3;
+    fill: var(--metal-9);
   }
 </style>

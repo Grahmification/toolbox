@@ -3,17 +3,10 @@
   import DimensionTable from '../../lib/components/DimensionTable.svelte';
   import Header from '../../lib/components/Header.svelte';
   import { readParams, writeParams } from '../../lib/url';
-  import { getNutType, NUT_TYPES, type NutType } from './data';
+  import { getNutType, hasInsert, NUT_TYPES } from './data';
   import Drawing from './drawing/Drawing.svelte';
   import { resolveSelection } from './selection';
   import { dimensionRows } from './table';
-
-  /** Short names for the type selector, shown with the standard. */
-  const TYPE_LABELS: Record<NutType, string> = {
-    din934: 'Hex nut',
-    din439b: 'Thin (jam) nut',
-    din985: 'Nylon lock nut',
-  };
 
   const params = readParams();
   let selection = $state(resolveSelection(params.get('type'), params.get('size')));
@@ -28,9 +21,7 @@
 
   /** Parts of the drawing whose sizes aren't in the data. */
   const drawnTypical = $derived(
-    type === 'din985'
-      ? 'chamfers, countersink, collar and nylon insert'
-      : 'chamfers and countersinks',
+    hasInsert(nut) ? 'chamfers, countersink, collar and nylon insert' : 'chamfers and countersinks',
   );
 
   /** Name of the dimension highlighted in both the drawing and the table. */
@@ -50,7 +41,7 @@
         onchange={(e) => select({ type: e.currentTarget.value })}
       >
         {#each NUT_TYPES as t (t.type)}
-          <option value={t.type}>{TYPE_LABELS[t.type]} ({t.standard})</option>
+          <option value={t.type}>{t.label} ({t.standard})</option>
         {/each}
       </select>
     </label>
@@ -76,10 +67,10 @@
       <span class="muted">– {nut.size}</span>
     </h2>
     <p class="muted small-text related">{info.related}.</p>
-    <Drawing {type} {nut} {active} onactive={(n) => (active = n)} />
+    <Drawing {nut} {active} onactive={(n) => (active = n)} />
   </section>
 
-  <DimensionTable rows={dimensionRows(type, nut)} {active} onactive={(n) => (active = n)} />
+  <DimensionTable rows={dimensionRows(nut)} {active} onactive={(n) => (active = n)} />
 </main>
 
 <footer class="footer">

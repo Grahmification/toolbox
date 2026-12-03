@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getNut, NUT_TYPES, type Dim } from '.';
+import { getNut, hasInsert, NUT_TYPES, type Dim } from '.';
 
 /** Largest and smallest values a dimension can take, whichever fields are set. */
 const upper = (dim: Dim) => dim.max ?? dim.nom ?? dim.min ?? NaN;
@@ -46,6 +46,12 @@ describe.each(NUT_TYPES)('$standard', ({ sizes }) => {
       expect(upper(nut.mw)).toBeLessThan(lower(nut.m));
       if (nut.h) expect(upper(nut.m)).toBeLessThan(lower(nut.h));
     });
+  });
+});
+
+describe('hasInsert', () => {
+  it.each(NUT_TYPES)('is true for every size of $standard only if it is DIN 985', (t) => {
+    for (const nut of t.sizes) expect(hasInsert(nut)).toBe(t.type === 'din985');
   });
 });
 

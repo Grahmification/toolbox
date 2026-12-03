@@ -5,7 +5,7 @@ import { dimensionRows } from './table';
 function rows(type: NutType, size: string) {
   const nut = getNut(type, size);
   if (!nut) throw new Error(`No ${type} ${size}`);
-  return dimensionRows(type, nut);
+  return dimensionRows(nut);
 }
 
 const symbols = (list: ReturnType<typeof rows>) => list.map((r) => r.symbol);
@@ -38,7 +38,7 @@ describe('dimensionRows', () => {
   it('names the drawn rows, and explains the others in a hint', () => {
     for (const t of NUT_TYPES) {
       for (const nut of t.sizes) {
-        for (const r of dimensionRows(t.type, nut)) {
+        for (const r of dimensionRows(nut)) {
           expect(Boolean(r.name) !== Boolean(r.hint)).toBe(true);
           expect(r.dim !== undefined || r.text !== undefined).toBe(true);
         }
@@ -52,7 +52,7 @@ describe('dimensionRows', () => {
 
   it('takes the values straight from the data', () => {
     const nut = getNut('din934', 'M10')!;
-    const list = dimensionRows('din934', nut);
+    const list = dimensionRows(nut);
     expect(row(list, 's').dim).toBe(nut.s);
     expect(row(list, 'da').dim).toEqual({ min: 10, max: 10.8 });
   });

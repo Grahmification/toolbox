@@ -84,7 +84,7 @@ describe('topGeometry', () => {
 describe('sideGeometry', () => {
   for (const { type, nut } of cases) {
     describe(`${type} ${nut.size}`, () => {
-      const g = sideGeometry(type, nut);
+      const g = sideGeometry(nut);
       const { ref } = g;
 
       it('spans the width across corners and the overall height', () => {
@@ -162,7 +162,7 @@ describe('sideGeometry', () => {
 
   it('countersinks both faces of a plain nut, from da down to the minor diameter', () => {
     const nut = getNut('din934', 'M6')!;
-    const g = sideGeometry('din934', nut);
+    const g = sideGeometry(nut);
     const ra = drawValue(nut.da) / 2;
     const sinks = g.hidden.filter((l) => l.length === 2 && l[0]!.x !== l[1]!.x);
     expect(sinks).toHaveLength(4);
@@ -177,14 +177,14 @@ describe('sideGeometry', () => {
 
   it('draws the thread as hidden lines at the minor and major diameters', () => {
     const nut = getNut('din934', 'M6')!;
-    const g = sideGeometry('din934', nut);
+    const g = sideGeometry(nut);
     const along = g.hidden.filter((l) => l.length === 2 && l[0]!.x === l[1]!.x);
     expect(new Set(along.map((l) => Math.abs(l[0]!.x)))).toEqual(new Set([3, (6 - 1.082532) / 2]));
   });
 
   it('starts the top chamfer at the collar on the lock nut, never inside the bottom one', () => {
     const nut = getNut('din985', 'M6')!;
-    const g = sideGeometry('din985', nut);
+    const g = sideGeometry(nut);
     expect(g.ref.topChamferRadius).toBe(collar(nut)!.radius);
     expect(g.ref.topChamferRadius).toBeGreaterThanOrEqual(g.ref.chamferRadius);
     expect(g.ref.topCornerCut).toBeLessThanOrEqual(g.ref.cornerCut);
@@ -195,14 +195,16 @@ describe('sideGeometry', () => {
   });
 
   it('gives only the plain nuts a top countersink and only the lock nut a collar', () => {
-    const plain = sideGeometry('din439b', getNut('din439b', 'M6')!);
-    const lock = sideGeometry('din985', getNut('din985', 'M6')!);
+    const plain = sideGeometry(getNut('din439b', 'M6')!);
+    const lock = sideGeometry(getNut('din985', 'M6')!);
     const topSinks = (g: typeof plain) =>
       g.hidden.filter((l) => l.length === 2 && l[0]!.x !== l[1]!.x && l[0]!.y === g.ref.m);
     expect(topSinks(plain)).toHaveLength(2);
     expect(topSinks(lock)).toHaveLength(0);
     expect(plain.ref.height).toBe(plain.ref.m);
     expect(lock.ref.height).toBeGreaterThan(lock.ref.m);
+    expect(plain.collar).toBeNull();
+    expect(lock.collar).toEqual(collar(getNut('din985', 'M6')!));
   });
 });
 

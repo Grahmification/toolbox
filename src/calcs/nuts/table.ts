@@ -3,7 +3,7 @@
 import type { Row } from '../../lib/components/DimensionTable.svelte';
 import { finePitchNote } from '../../lib/dims/threads';
 import { formatNumber } from '../../lib/format';
-import type { NutSize, NutType } from './data';
+import { hasInsert, type NutSize } from './data';
 
 /** Thread designation with pitch and tolerance class, e.g. `M6 × 1 – 6H`. */
 export function threadText(nut: NutSize): string {
@@ -11,8 +11,8 @@ export function threadText(nut: NutSize): string {
 }
 
 /** The table rows for a nut, skipping dimensions it doesn't have. */
-export function dimensionRows(type: NutType, nut: NutSize): Row[] {
-  const lock = type === 'din985';
+export function dimensionRows(nut: NutSize): Row[] {
+  const lock = hasInsert(nut);
   const list: (Row | false | undefined)[] = [
     {
       symbol: 'd',

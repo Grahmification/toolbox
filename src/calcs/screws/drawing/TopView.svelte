@@ -73,19 +73,26 @@
   });
 </script>
 
-<svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label="Top view">
+<svg
+  class="part-view"
+  {width}
+  {height}
+  viewBox="0 0 {width} {height}"
+  role="img"
+  aria-label="Top view"
+>
   <line class="centre" x1={cx - R - 8} y1={cy} x2={cx + R + 8} y2={cy} />
   <line class="centre" x1={cx} y1={cy - R - 8} x2={cx} y2={cy + R + 8} />
   <defs>
     <!-- Lit from the top left, like the front view. -->
     <radialGradient id="{uid}-face" cx="0.38" cy="0.32" r="0.75">
-      <stop offset="0" class="m-light" />
-      <stop offset="0.55" class="m-mid" />
-      <stop offset="1" class="m-dark" />
+      <stop offset="0" style:stop-color="var(--metal-1)" />
+      <stop offset="0.55" style:stop-color="var(--metal-3)" />
+      <stop offset="1" style:stop-color="var(--metal-6)" />
     </radialGradient>
     <linearGradient id="{uid}-socket" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" class="s-dark" />
-      <stop offset="1" class="s-light" />
+      <stop offset="0" style:stop-color="var(--metal-9)" />
+      <stop offset="1" style:stop-color="var(--metal-8)" />
     </linearGradient>
   </defs>
   <circle {cx} {cy} r={R} fill="url(#{uid}-face)" />
@@ -99,58 +106,3 @@
     <Dimension {...dim} {active} {onactive} />
   {/each}
 </svg>
-
-<style>
-  svg {
-    display: block;
-    overflow: visible;
-    --m-light: #f1f3f5;
-    --m-mid: #c3c8ce;
-    --m-dark: #8d939b;
-    --s-dark: #2a2d31;
-    --s-light: #5a5f66;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    svg {
-      --m-light: #7a808a;
-      --m-mid: #555a62;
-      --m-dark: #3a3e44;
-      --s-dark: #111214;
-      --s-light: #2c2f34;
-    }
-  }
-
-  .m-light {
-    stop-color: var(--m-light);
-  }
-  .m-mid {
-    stop-color: var(--m-mid);
-  }
-  .m-dark {
-    stop-color: var(--m-dark);
-  }
-  .s-dark {
-    stop-color: var(--s-dark);
-  }
-  .s-light {
-    stop-color: var(--s-light);
-  }
-
-  .visible,
-  .centre {
-    fill: none;
-    stroke: var(--text-primary);
-    stroke-linejoin: round;
-  }
-
-  .visible {
-    stroke-width: 1.5;
-  }
-
-  .centre {
-    stroke: var(--text-secondary);
-    stroke-width: 0.6;
-    stroke-dasharray: 12 3 2 3;
-  }
-</style>

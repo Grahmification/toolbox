@@ -12,7 +12,7 @@
 
 import { drawValue } from '../../../lib/dims/dim';
 import { internalMinorDiameter } from '../../../lib/dims/threads';
-import type { NutSize, NutType } from '../data';
+import { hasInsert, type NutSize } from '../data';
 
 export interface Point {
   readonly x: number;
@@ -77,7 +77,7 @@ export interface Collar {
 }
 
 export function collar(nut: NutSize): Collar | null {
-  if (!nut.h) return null;
+  if (!hasInsert(nut)) return null;
   const m = hexHeight(nut);
   const h = totalHeight(nut);
   const radius = 0.95 * (drawValue(nut.s) / 2);
@@ -149,6 +149,8 @@ export interface SideGeometry {
   readonly edges: readonly Polyline[];
   /** Hidden lines (dashed): the thread's minor and major diameters, countersinks, insert. */
   readonly hidden: readonly Polyline[];
+  /** The nylon-insert nut's collar and insert, or null for a plain nut. */
+  readonly collar: Collar | null;
   /**
    * Where the chamfers end on the flats, as one line across the whole width for each face,
    * left to right: the boundary of the chamfered areas, for shading.
@@ -175,12 +177,6 @@ export interface SideGeometry {
   };
 }
 
-/** Which faces of the hex have a countersink at the thread. */
-function countersinks(type: NutType) {
-  // The nylon-insert nut's collar sits on top, so only its bearing face has one.
-  return { bottomCountersink: true, topCountersink: type !== 'din985' };
-}
-
 /** Points sorted left to right, without repeats where the curves meet at the corners. */
 function byX(points: readonly Point[]): Point[] {
   const sorted = [...points].sort((a, b) => a.x - b.x);
@@ -189,7 +185,7 @@ function byX(points: readonly Point[]): Point[] {
 
 const mirror = (points: Polyline): Point[] => points.map((p) => ({ x: -p.x, y: p.y }));
 
-export function sideGeometry(type: NutType, nut: NutSize): SideGeometry {
+export function sideGeometry(nut: NutSize): SideGeometry {
   const s2 = drawValue(nut.s) / 2;
   const R = cornerRadius(nut);
   const rc = chamferRadius(nut);
@@ -250,9 +246,10 @@ export function sideGeometry(type: NutType, nut: NutSize): SideGeometry {
   const r1 = internalMinorDiameter(nut) / 2;
   const rd = nut.d / 2;
   const ra = drawValue(nut.da) / 2;
-  const { bottomCountersink, topCountersink } = countersinks(type);
+  // Both faces have a countersink, except under the nylon-insert nut's collar.
+  const topCountersink = !col;
   const sinkDepth = (r: number) => (ra - r) * countersinkSlope;
-  const start = (r: number) => (bottomCountersink ? sinkDepth(r) : 0);
+  const start = sinkDepth;
   const end = (r: number) => (topCountersink ? m - sinkDepth(r) : m);
   const hidden: Polyline[] = [];
   for (const side of [1, -1]) {
@@ -266,12 +263,10 @@ export function sideGeometry(type: NutType, nut: NutSize): SideGeometry {
         { x: side * rd, y: end(rd) },
       ],
     );
-    if (bottomCountersink) {
-      hidden.push([
-        { x: side * ra, y: 0 },
-        { x: side * r1, y: sinkDepth(r1) },
-      ]);
-    }
+    hidden.push([
+      { x: side * ra, y: 0 },
+      { x: side * r1, y: sinkDepth(r1) },
+    ]);
     if (topCountersink) {
       hidden.push([
         { x: side * ra, y: m },
@@ -293,6 +288,7 @@ export function sideGeometry(type: NutType, nut: NutSize): SideGeometry {
     outline,
     edges,
     hidden,
+    collar: col,
     chamferLines: { top: byX(tops), bottom: byX(bottoms) },
     ref: {
       cornerRadius: R,

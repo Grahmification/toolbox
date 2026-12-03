@@ -206,6 +206,41 @@
   }
 
   /* ---------------------------------------------------------------------------
+     Part drawings: the SVG views on the dimension pages. Line types follow
+     technical drawing practice: thick visible edges, thin lines, dashed hidden
+     edges and chain-dotted centre lines.
+     --------------------------------------------------------------------------- */
+  .part-view {
+    display: block;
+    overflow: visible;
+  }
+
+  .part-view :is(.visible, .thin, .hidden, .centre) {
+    fill: none;
+    stroke: var(--text-primary);
+    stroke-linejoin: round;
+  }
+
+  .part-view .visible {
+    stroke-width: 1.5;
+  }
+
+  .part-view .thin {
+    stroke-width: 0.75;
+  }
+
+  .part-view .hidden {
+    stroke-width: 0.75;
+    stroke-dasharray: 4 2.5;
+  }
+
+  .part-view .centre {
+    stroke: var(--text-secondary);
+    stroke-width: 0.6;
+    stroke-dasharray: 12 3 2 3;
+  }
+
+  /* ---------------------------------------------------------------------------
      Inputs: text, number and select fields
      --------------------------------------------------------------------------- */
   .input {

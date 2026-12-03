@@ -3,12 +3,11 @@
   // dimensioned on the right.
   import Dimension, { type DimShape, type Pt } from '../../../lib/drawing/Dimension.svelte';
   import type { DimLabel } from '../../../lib/drawing/dimensionStyle';
-  import type { NutSize, NutType } from '../data';
-  import { collar, sideGeometry, type Point } from './geometry';
+  import type { NutSize } from '../data';
+  import { sideGeometry, type Point } from './geometry';
   import { nutLabels, sideDims, type Pads } from './layout';
 
   interface Props {
-    type: NutType;
     nut: NutSize;
     /** px per mm. */
     scale: number;
@@ -17,15 +16,15 @@
     onactive?: (name: string | null) => void;
   }
 
-  let { type, nut, scale, pads, active = null, onactive }: Props = $props();
+  let { nut, scale, pads, active = null, onactive }: Props = $props();
 
   // Unique ids for the gradient and clip path, since several drawings can be on one page.
   const uid = $props.id();
 
-  const geom = $derived(sideGeometry(type, nut));
+  const geom = $derived(sideGeometry(nut));
   const ref = $derived(geom.ref);
   const R = $derived(ref.cornerRadius);
-  const col = $derived(collar(nut));
+  const col = $derived(geom.collar);
 
   // mm (x across from the axis, y up from the bearing face) to px (y down).
   const X = (x: number) => pads.left + (R + x) * scale;
@@ -84,14 +83,21 @@
   });
 </script>
 
-<svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label="Side view">
+<svg
+  class="part-view"
+  {width}
+  {height}
+  viewBox="0 0 {width} {height}"
+  role="img"
+  aria-label="Side view"
+>
   <defs>
     <!-- The collar is a cylinder: lit from the left, darker round to the right. -->
     <linearGradient id="{uid}-collar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" class="c-edge" />
-      <stop offset="0.3" class="c-light" />
-      <stop offset="0.65" class="c-mid" />
-      <stop offset="1" class="c-dark" />
+      <stop offset="0" style:stop-color="var(--metal-6)" />
+      <stop offset="0.3" style:stop-color="var(--metal-1)" />
+      <stop offset="0.65" style:stop-color="var(--metal-3)" />
+      <stop offset="1" style:stop-color="var(--metal-7)" />
     </linearGradient>
     <clipPath id="{uid}-clip">
       <polygon points={points(geom.outline)} />
@@ -133,51 +139,14 @@
 </svg>
 
 <style>
-  svg {
-    display: block;
-    overflow: visible;
-    --flat-left: #e4e7ea;
-    --flat-mid: #c3c8ce;
-    --flat-right: #9da3ab;
-    --c-edge: #8d939b;
-    --c-light: #f1f3f5;
-    --c-mid: #c3c8ce;
-    --c-dark: #7d838b;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    svg {
-      --flat-left: #6e747d;
-      --flat-mid: #555a62;
-      --flat-right: #3f434a;
-      --c-edge: #3a3e44;
-      --c-light: #7a808a;
-      --c-mid: #555a62;
-      --c-dark: #2c2f34;
-    }
-  }
-
   .flat-left {
-    fill: var(--flat-left);
+    fill: var(--metal-2);
   }
   .flat-mid {
-    fill: var(--flat-mid);
+    fill: var(--metal-3);
   }
   .flat-right {
-    fill: var(--flat-right);
-  }
-
-  .c-edge {
-    stop-color: var(--c-edge);
-  }
-  .c-light {
-    stop-color: var(--c-light);
-  }
-  .c-mid {
-    stop-color: var(--c-mid);
-  }
-  .c-dark {
-    stop-color: var(--c-dark);
+    fill: var(--metal-5);
   }
 
   /* The top chamfer faces up into the light; the bottom one faces away from it. */
@@ -189,28 +158,5 @@
   .chamfer-bottom {
     fill: #000;
     opacity: 0.18;
-  }
-
-  .visible,
-  .hidden,
-  .centre {
-    fill: none;
-    stroke: var(--text-primary);
-    stroke-linejoin: round;
-  }
-
-  .visible {
-    stroke-width: 1.5;
-  }
-
-  .hidden {
-    stroke-width: 0.75;
-    stroke-dasharray: 4 2.5;
-  }
-
-  .centre {
-    stroke: var(--text-secondary);
-    stroke-width: 0.6;
-    stroke-dasharray: 12 3 2 3;
   }
 </style>

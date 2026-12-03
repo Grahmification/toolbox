@@ -3,17 +3,10 @@
   import DimensionTable from '../../lib/components/DimensionTable.svelte';
   import Header from '../../lib/components/Header.svelte';
   import { numberParam, readParams, writeParams } from '../../lib/url';
-  import { getScrewType, SCREW_TYPES, type ScrewType } from './data';
+  import { getScrewType, SCREW_TYPES } from './data';
   import Drawing from './drawing/Drawing.svelte';
   import { resolveSelection } from './selection';
   import { dimensionRows } from './table';
-
-  /** Short names for the type selector, shown with the standard. */
-  const TYPE_LABELS: Record<ScrewType, string> = {
-    iso4762: 'Cap head',
-    din7991: 'Countersunk',
-    'iso7380-1': 'Button head',
-  };
 
   const params = readParams();
   let selection = $state(
@@ -45,7 +38,7 @@
         onchange={(e) => select({ type: e.currentTarget.value })}
       >
         {#each SCREW_TYPES as t (t.type)}
-          <option value={t.type}>{TYPE_LABELS[t.type]} ({t.standard})</option>
+          <option value={t.type}>{t.label} ({t.standard})</option>
         {/each}
       </select>
     </label>

@@ -1,20 +1,19 @@
 <script lang="ts">
   // Both views at a common scale that fits the available width: top view on the left, side view
   // on the right, level with each other. They stack on narrow screens.
-  import type { NutSize, NutType } from '../data';
+  import type { NutSize } from '../data';
   import { drawingLayout } from './layout';
   import SideView from './SideView.svelte';
   import TopView from './TopView.svelte';
 
   interface Props {
-    type: NutType;
     nut: NutSize;
     /** Name of the highlighted dimension, if any. */
     active?: string | null;
     onactive?: (name: string | null) => void;
   }
 
-  let { type, nut, active = null, onactive }: Props = $props();
+  let { nut, active = null, onactive }: Props = $props();
 
   const GAP = 24;
 
@@ -29,7 +28,7 @@
   {#if layout}
     <div class="views" class:stacked={layout.stacked} style:gap="{GAP}px">
       <TopView {nut} scale={layout.scale} pads={layout.top} {active} {onactive} />
-      <SideView {type} {nut} scale={layout.scale} pads={layout.side} {active} {onactive} />
+      <SideView {nut} scale={layout.scale} pads={layout.side} {active} {onactive} />
     </div>
   {/if}
 </div>
