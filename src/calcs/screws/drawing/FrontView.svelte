@@ -1,9 +1,9 @@
 <script lang="ts">
   // Front view: the screw from the side, head on the left, with its dimensions.
-  import { drawValue } from '../calc';
+  import { drawValue } from '../../../lib/dims/dim';
+  import Dimension, { type DimShape, type Pt } from '../../../lib/drawing/Dimension.svelte';
+  import { FIRST_ROW, ROW, verticalDim, type DimLabel } from '../../../lib/drawing/dimensionStyle';
   import type { ScrewSize, ScrewType } from '../data';
-  import Dimension, { type DimShape, type Pt } from './Dimension.svelte';
-  import { FIRST_ROW, ROW, verticalDim, type DimLabel } from './dimensionStyle';
   import { buttonDome, frontGeometry, outlineRadius, type Point, type Run } from './geometry';
   import {
     angleArc,

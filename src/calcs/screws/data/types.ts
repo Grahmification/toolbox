@@ -2,15 +2,11 @@
 // The data is copied from mm tables and only ever displayed or drawn, so converting it would make
 // it harder to check against the sources for no benefit.
 
-export type ScrewType = 'iso4762' | 'din7991' | 'iso7380-1';
+import type { Dim } from '../../../lib/dims/dim';
 
-/** A dimension and its limits. At least one field is set. */
-export interface Dim {
-  /** Nominal value, only where the source defines one. */
-  readonly nom?: number;
-  readonly min?: number;
-  readonly max?: number;
-}
+export type { Dim };
+
+export type ScrewType = 'iso4762' | 'din7991' | 'iso7380-1';
 
 export interface ScrewSize {
   /** Thread designation, e.g. 'M6'. */

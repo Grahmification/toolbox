@@ -1,6 +1,7 @@
 // The page's selection (type, size, length), kept valid: when the type or size changes, a size
 // or length that no longer exists becomes the nearest one that does.
 
+import { diameterOf, nearest } from '../../lib/dims/nearest';
 import { getScrewType, SCREW_TYPES, type ScrewSize, type ScrewType } from './data';
 
 export interface Selection {
@@ -16,16 +17,6 @@ export const DEFAULT_LENGTH = 20;
 
 export function isScrewType(value: string | null | undefined): value is ScrewType {
   return SCREW_TYPES.some((t) => t.type === value);
-}
-
-/** The value in `values` closest to `target`; the smaller one on a tie. */
-function nearest<T>(values: readonly T[], target: number, key: (v: T) => number): T {
-  let best = values[0];
-  if (best === undefined) throw new Error('No values to choose from');
-  for (const v of values) {
-    if (Math.abs(key(v) - target) < Math.abs(key(best) - target)) best = v;
-  }
-  return best;
 }
 
 /**
@@ -46,10 +37,4 @@ export function resolveSelection(
   const target = l !== null && l !== undefined && Number.isFinite(l) ? l : DEFAULT_LENGTH;
   const length = nearest(screw.lengths, target, (v) => v);
   return { type: info.type, screw, l: length };
-}
-
-/** Thread diameter from a designation like 'M6' or 'M2.5', or undefined if it isn't one. */
-function diameterOf(size: string | null | undefined): number | undefined {
-  const match = /^M(\d+(?:\.\d+)?)$/.exec(size ?? '');
-  return match ? Number(match[1]) : undefined;
 }

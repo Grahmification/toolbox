@@ -1,9 +1,9 @@
 <script lang="ts">
   // Top view: looking down on the head, with the hex socket and its dimensions.
-  import { topGeometry } from './geometry';
+  import Dimension, { type DimShape } from '../../../lib/drawing/Dimension.svelte';
+  import { FIRST_ROW, type DimLabel } from '../../../lib/drawing/dimensionStyle';
   import type { ScrewSize, ScrewType } from '../data';
-  import Dimension, { type DimShape } from './Dimension.svelte';
-  import { FIRST_ROW, type DimLabel } from './dimensionStyle';
+  import { topGeometry } from './geometry';
   import { screwLabels, topSocketDim, type Pads } from './layout';
 
   interface Props {

@@ -1,10 +1,9 @@
 // Pixel layout of the screw drawing. The views draw the screw at `scale` px per mm, but labels,
-// arrows and the spacing between dimensions stay a constant size in px (see dimensionStyle.ts).
+// arrows and the spacing between dimensions stay a constant size in px (see lib/drawing/dimensionStyle.ts).
 // This file works out the room each view needs around the screw for its dimensions, and the
 // scale that fits both views in the available width.
 
-import { drawValue, lengthTolerance, threadLength, threadLabel, tolParts } from '../calc';
-import type { ScrewSize, ScrewType } from '../data';
+import { drawValue, tolParts } from '../../../lib/dims/dim';
 import {
   ARROW,
   endLabelReach,
@@ -16,8 +15,13 @@ import {
   TEXT_PAD,
   verticalDim,
   type DimLabel,
-} from './dimensionStyle';
+} from '../../../lib/drawing/dimensionStyle';
+import { largestScale, type Pads } from '../../../lib/drawing/fit';
+import { lengthTolerance, threadLength, threadLabel } from '../calc';
+import type { ScrewSize, ScrewType } from '../data';
 import { buttonDome, capChamfer, plainRun, type Run } from './geometry';
+
+export type { Pads };
 
 /** Spare space at the edge of each view, px. */
 export const EDGE = 6;
@@ -87,13 +91,6 @@ function angleLeft(type: ScrewType, screw: ScrewSize, scale: number): number {
 
 /** Span of the front view's thread dimension, px. */
 export const threadSpan = (screw: ScrewSize, scale: number) => screw.d * scale;
-
-export interface Pads {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-}
 
 /**
  * Room k's label needs past the bearing face when it's set beyond k's end arrow, px: it has to
@@ -200,17 +197,6 @@ export function cutX(x: number, scale: number, cut: Run | null): number {
   if (!cut || x <= cut.from) return x * scale;
   if (x >= cut.to) return (x - (cut.to - cut.from)) * scale + CUT_GAP;
   return cut.from * scale + CUT_GAP / 2;
-}
-
-/** Largest scale in [lo, hi] for which `fits(scale)` holds, assuming it holds below some limit. */
-function largestScale(fits: (scale: number) => boolean, lo = 0.05, hi = 1000): number {
-  if (!fits(lo)) return lo;
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    if (fits(mid)) lo = mid;
-    else hi = mid;
-  }
-  return lo;
 }
 
 /**

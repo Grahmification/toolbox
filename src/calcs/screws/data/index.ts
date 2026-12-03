@@ -4,7 +4,6 @@ import { ISO7380_1 } from './iso7380-1';
 import type { ScrewSize, ScrewType } from './types';
 
 export type { Dim, ScrewSize, ScrewType } from './types';
-export { finePitches } from './threads';
 
 export interface ScrewTypeInfo {
   readonly type: ScrewType;

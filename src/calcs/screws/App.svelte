@@ -1,11 +1,12 @@
 <script lang="ts">
   // Screw dimensions: pick a type, size and length; see the drawing and a table of dimensions.
+  import DimensionTable from '../../lib/components/DimensionTable.svelte';
   import Header from '../../lib/components/Header.svelte';
   import { numberParam, readParams, writeParams } from '../../lib/url';
   import { getScrewType, SCREW_TYPES, type ScrewType } from './data';
-  import DimensionTable from './DimensionTable.svelte';
   import Drawing from './drawing/Drawing.svelte';
   import { resolveSelection } from './selection';
+  import { dimensionRows } from './table';
 
   /** Short names for the type selector, shown with the standard. */
   const TYPE_LABELS: Record<ScrewType, string> = {
@@ -87,7 +88,7 @@
     <Drawing {type} {screw} {l} {active} onactive={(n) => (active = n)} />
   </section>
 
-  <DimensionTable {type} {screw} {l} {active} onactive={(n) => (active = n)} />
+  <DimensionTable rows={dimensionRows(type, screw, l)} {active} onactive={(n) => (active = n)} />
 </main>
 
 <footer class="footer">
