@@ -2,5 +2,8 @@ dist/
 coverage/
 package-lock.json
 
+# Standalone pages copied to dist/ as-is
+src/public/
+
 # Hand-written docs keep their own formatting
 *.md
