@@ -34,3 +34,9 @@ desktop.ini
 
 # Claude Code: personal local settings (shared settings.json is still tracked)
 .claude/settings.local.json
+
+# Reference PDFs (local only)
+docs/*.pdf
+
+# Session handoff notes (local only)
+docs/handoff.md
