@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { drawValue, frontGeometry, plainRun } from './calc';
-import { getScrew, SCREW_TYPES } from './data';
+import { drawValue } from '../calc';
+import { getScrew, SCREW_TYPES } from '../data';
+import { endLabelReach, estimateWidths, labelWidth } from './dimensionStyle';
+import { plainRun } from './geometry';
 import {
   cutX,
   CUT_GAP,
   drawingLayout,
-  endLabelReach,
-  estimateWidths,
   frontPads,
   kLabelOverrun,
-  labelWidth,
   MIN_HEAD,
   screwLabels,
   topPads,
@@ -125,20 +124,5 @@ describe('cutX', () => {
     expect(cutX(10, 2, cut)).toBe(20);
     expect(cutX(30, 2, cut)).toBe(20 + CUT_GAP);
     expect(cutX(40, 2, cut)).toBe(40 + CUT_GAP);
-  });
-});
-
-describe('plainRun', () => {
-  it('is the shank on a long screw and the thread on a fully threaded one', () => {
-    const screw = getScrew('iso4762', 'M6')!;
-    const long = frontGeometry('iso4762', screw, 100).ref;
-    expect(plainRun('iso4762', screw, 100)).toEqual({
-      from: long.headBottom + drawValue(screw.r),
-      to: long.threadEnd,
-    });
-    const short = frontGeometry('iso4762', screw, 20).ref;
-    expect(plainRun('iso4762', screw, 20).to).toBeCloseTo(
-      short.tip - (short.majorRadius - short.minorRadius),
-    );
   });
 });

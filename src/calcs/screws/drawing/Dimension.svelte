@@ -54,7 +54,7 @@
     estimateWidths,
     labelWidth,
     type DimLabel,
-  } from './layout';
+  } from './dimensionStyle';
 
   interface Props {
     shape: DimShape;

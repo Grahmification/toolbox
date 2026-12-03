@@ -1,7 +1,7 @@
 <script lang="ts">
   // Both views at a common scale that fits the available width: top view on the left, front
   // view on the right, sharing the axis. They stack on narrow screens.
-  import type { ScrewSize, ScrewType } from './data';
+  import type { ScrewSize, ScrewType } from '../data';
   import FrontView from './FrontView.svelte';
   import { drawingLayout } from './layout';
   import TopView from './TopView.svelte';

@@ -5,7 +5,7 @@
   import { numberParam, readParams, writeParams } from '../../lib/url';
   import { lengthTolerance, threadLength } from './calc';
   import { finePitches, getScrewType, SCREW_TYPES, type Dim, type ScrewType } from './data';
-  import Drawing from './Drawing.svelte';
+  import Drawing from './drawing/Drawing.svelte';
   import { resolveSelection } from './selection';
 
   /** Short names for the type selector, shown with the standard. */

@@ -12,7 +12,7 @@
 // - b depends on length in DIN 7991 (l <= 125, 125 < l <= 200, l > 200). Every length listed
 //   here is <= 70, so only the first band is stored.
 
-import { columns } from './table';
+import { columns } from './helpers';
 import type { ScrewSize } from './types';
 
 const SIZES = ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12'];

@@ -6,7 +6,7 @@
 // - Fully threaded lengths: from a supplier data sheet that gives the length from which each
 //   size is partially threaded.
 
-import { columns, lengthRange } from './table';
+import { columns, lengthRange } from './helpers';
 import type { ScrewSize } from './types';
 
 const SIZES = ['M1.6', 'M2', 'M2.5', 'M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12'];

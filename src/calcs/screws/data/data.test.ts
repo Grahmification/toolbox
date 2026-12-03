@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { finePitches, getScrew, SCREW_TYPES, type Dim } from './data';
-import { columns, lengthRange } from './data/table';
+import { finePitches, getScrew, SCREW_TYPES, type Dim } from '.';
+import { columns, lengthRange } from './helpers';
 
 /** Largest and smallest values a dimension can take, whichever fields are set. */
 const upper = (dim: Dim) => dim.max ?? dim.nom ?? dim.min ?? NaN;
