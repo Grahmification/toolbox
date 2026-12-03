@@ -41,6 +41,8 @@
     text?: string;
     /** Muted note after the description. */
     note?: string;
+    /** What the dimension is, shown as a tooltip on rows the drawing doesn't show. */
+    hint?: string;
     unit?: string;
   }
 
@@ -67,7 +69,12 @@
         dim: lengthTolerance(l),
       },
       b === null
-        ? { symbol: 'b', description: 'Thread length', text: 'Fully threaded' }
+        ? {
+            symbol: 'b',
+            description: 'Thread length',
+            text: 'Fully threaded',
+            hint: 'The thread runs the whole length, apart from a short incomplete thread (run-out) just under the head.',
+          }
         : { symbol: 'b', description: 'Thread length (reference)', name: 'b', dim: { nom: b } },
       { symbol: 'dk', description: 'Head diameter', name: 'dk', dim: screw.dk },
       { symbol: 'k', description: 'Head height', name: 'k', dim: screw.k },
@@ -78,19 +85,75 @@
         dim: screw.angle,
         unit: '°',
       },
-      screw.c && { symbol: 'c', description: 'Head edge height (approx.)', dim: screw.c },
-      screw.rf && { symbol: 'rf', description: 'Dome radius', dim: screw.rf },
-      screw.dw && { symbol: 'dw', description: 'Bearing face diameter', dim: screw.dw },
+      screw.c && {
+        symbol: 'c',
+        description: 'Head edge height (approx.)',
+        dim: screw.c,
+        hint: 'Height of the short cylindrical edge around the top of the head, above the cone. It keeps the edge from being sharp.',
+      },
+      screw.rf && {
+        symbol: 'rf',
+        description: 'Dome radius',
+        dim: screw.rf,
+        hint: 'Radius of the curved top of the button head.',
+      },
+      screw.dw && {
+        symbol: 'dw',
+        description: 'Bearing face diameter',
+        dim: screw.dw,
+        hint: 'Smallest diameter of the flat ring under the head that presses on the part. A counterbore, washer or the part surface should support at least this diameter.',
+      },
       { symbol: 's', description: 'Socket across flats', name: 's', dim: screw.s },
       { symbol: 'e', description: 'Socket across corners', name: 'e', dim: screw.e },
       { symbol: 't', description: 'Socket depth', name: 't', dim: screw.t },
-      screw.w && { symbol: 'w', description: 'Wall under socket', dim: screw.w },
-      { symbol: 'ds', description: 'Shank diameter', dim: screw.ds },
-      { symbol: 'da', description: 'Transition diameter', dim: screw.da },
-      { symbol: 'r', description: 'Fillet radius', dim: screw.r },
+      screw.w && {
+        symbol: 'w',
+        description: 'Wall under socket',
+        dim: screw.w,
+        hint: 'Least material between the bottom of the socket and the underside of the head.',
+      },
+      {
+        symbol: 'ds',
+        description: 'Shank diameter',
+        dim: screw.ds,
+        hint: 'Diameter of the unthreaded part of the shank, between the head and the thread. Slightly smaller than the thread diameter.',
+      },
+      {
+        symbol: 'da',
+        description: 'Transition diameter',
+        dim: screw.da,
+        hint: 'Largest diameter of the rounded transition where the shank meets the head. The edge of the hole should clear it (e.g. with a chamfer) so the head sits flat.',
+      },
+      {
+        symbol: 'r',
+        description: 'Fillet radius',
+        dim: screw.r,
+        hint: 'Smallest radius of the rounded corner between the head and the shank. It strengthens the joint between them.',
+      },
     ];
     return list.filter((r): r is Row => !!r);
   });
+
+  // One tooltip for the table, positioned in the panel rather than the table's scrolling
+  // wrapper so it isn't clipped. Shown on hover, and on focus for keyboards and touch.
+  let tablePanel: HTMLElement | undefined = $state();
+  let tip: { symbol: string; text: string; x: number; y: number } | null = $state(null);
+
+  function showTip(row: Row, el: HTMLElement) {
+    if (!tablePanel || !row.hint) return;
+    const panel = tablePanel.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    tip = {
+      symbol: row.symbol,
+      text: row.hint,
+      x: box.left - panel.left,
+      y: box.bottom - panel.top,
+    };
+  }
+
+  function hideTip(row: Row) {
+    if (tip?.symbol === row.symbol) tip = null;
+  }
 
   const fmt = (v: number | undefined, unit = '') => (v === undefined ? '' : formatNumber(v) + unit);
 </script>
@@ -151,7 +214,7 @@
     <Drawing {type} {screw} {l} {active} onactive={(n) => (active = n)} />
   </section>
 
-  <section class="panel">
+  <section class="panel table-panel" bind:this={tablePanel}>
     <h2 class="panel-title">Dimensions (mm)</h2>
     <div class="table-wrap">
       <table>
@@ -176,7 +239,22 @@
                 {row.symbol[0]}<sub>{row.symbol.slice(1)}</sub>
               </th>
               <td class="desc">
-                {row.description}
+                {#if row.hint}
+                  <button
+                    type="button"
+                    class="hint"
+                    aria-describedby={tip?.symbol === row.symbol ? 'dim-tip' : undefined}
+                    onpointerenter={(e) => showTip(row, e.currentTarget)}
+                    onpointerleave={(e) => e.pointerType !== 'touch' && hideTip(row)}
+                    onfocus={(e) => showTip(row, e.currentTarget)}
+                    onblur={() => hideTip(row)}
+                    onkeydown={(e) => e.key === 'Escape' && hideTip(row)}
+                  >
+                    {row.description}
+                  </button>
+                {:else}
+                  {row.description}
+                {/if}
                 {#if row.note}<span class="muted note">({row.note})</span>{/if}
               </td>
               {#if row.text !== undefined}
@@ -191,6 +269,18 @@
         </tbody>
       </table>
     </div>
+    {#if tip}
+      <div
+        id="dim-tip"
+        class="tip"
+        role="tooltip"
+        style:left="{tip.x}px"
+        style:top="{tip.y + 4}px"
+        style:max-width="min(320px, calc(100% - {tip.x + 8}px))"
+      >
+        {tip.text}
+      </div>
+    {/if}
   </section>
 </main>
 
@@ -273,6 +363,37 @@
   .desc {
     width: 100%;
     white-space: normal;
+  }
+
+  .table-panel {
+    position: relative;
+  }
+
+  .hint {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: help;
+    text-decoration: underline dotted var(--text-secondary);
+    text-underline-offset: 3px;
+  }
+
+  .tip {
+    position: absolute;
+    z-index: 1;
+    width: max-content;
+    padding: 6px 9px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-primary);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
   }
 
   .note {
