@@ -29,6 +29,18 @@
       title: 'Stretch timer',
       description: 'Hold and rest interval timer with saved stretch routines.',
     },
+    {
+      href: `${base}g-code-viewer.html`,
+      icon: 'gcode',
+      title: 'G-code viewer',
+      description: 'Load a G-code file to view its toolpath in 3D and simulate the cut.',
+    },
+    {
+      href: `${base}guilloche-generator.html`,
+      icon: 'guilloche',
+      title: 'Guilloché generator',
+      description: 'Design guilloché watch dial patterns and export them as SVG, DXF or G-code.',
+    },
   ];
 
   const SECTIONS = [
@@ -61,6 +73,20 @@
                   <circle cx="16" cy="18" r="11.5" />
                   <path d="M16 18v-6.5" />
                   <path class="thin" d="M16 18l4 3" />
+                {:else if item.icon === 'gcode'}
+                  <!-- Tool tip tracing a back-and-forth toolpath. -->
+                  <path d="M12 2.5h8v9l-4 7l-4-7z" />
+                  <path class="thin" d="M12 11.5h8" />
+                  <path d="M16 18.5v2.5h10.5v4h-21v4h21" />
+                {:else if item.icon === 'guilloche'}
+                  <!-- Dial with a rosette of overlapping circles. -->
+                  <circle cx="16" cy="16" r="13.5" />
+                  <circle class="thin" cx="20.5" cy="16" r="6" />
+                  <circle class="thin" cx="18.25" cy="19.9" r="6" />
+                  <circle class="thin" cx="13.75" cy="19.9" r="6" />
+                  <circle class="thin" cx="11.5" cy="16" r="6" />
+                  <circle class="thin" cx="13.75" cy="12.1" r="6" />
+                  <circle class="thin" cx="18.25" cy="12.1" r="6" />
                 {:else}
                   <!-- Hex nut from above: hexagon, chamfer circle, threaded hole. -->
                   <path d="M29 16l-6.5 11.26h-13L3 16l6.5-11.26h13z" />
