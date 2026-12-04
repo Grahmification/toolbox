@@ -61,6 +61,27 @@
             overflow-wrap: anywhere;
         }
 
+        /* The way back to the toolbox: a quiet line over the title, grey until it is
+           pointed at, so it takes no attention from the tool itself. */
+        .sidebar-title {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .home-link {
+            align-self: flex-start;
+            font-size: 0.75rem;
+            color: #808080;
+            text-decoration: none;
+        }
+
+        .home-link:hover,
+        .home-link:focus-visible {
+            color: #3794ff;
+        }
+
         /* Only ever shown by the narrow-width rules at the end of the sheet. Sized for a
            fingertip rather than matching the 18px .panel-toggle glyphs. */
         .sidebar-toggle {
@@ -1213,7 +1234,10 @@
 
     <div id="sidebar">
         <div class="sidebar-head">
-            <h1>G-Code Visualizer</h1>
+            <div class="sidebar-title">
+                <a class="home-link" href="./">&lsaquo; Toolbox</a>
+                <h1>G-Code Visualizer</h1>
+            </div>
             <button id="sidebar-toggle" class="sidebar-toggle" type="button"
                     title="Hide sidebar" aria-expanded="true" aria-controls="sidebar">&#9664;</button>
         </div>

@@ -93,6 +93,27 @@
             text-overflow: ellipsis;
         }
 
+        /* The way back to the toolbox, as a breadcrumb in front of the title: grey until it
+           is pointed at, so it reads as part of the heading rather than as another button.
+           The short form is for phones, where the title itself is hidden. */
+        .home-link {
+            flex: 0 0 auto;
+            margin-right: -4px;
+            font-size: 1.05rem;
+            color: #808080;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .home-link:hover,
+        .home-link:focus-visible {
+            color: #3794ff;
+        }
+
+        .home-link-short {
+            display: none;
+        }
+
         /* Everything on the right of the bar: the document actions as icons, then the
            exports. They are here rather than in a panel because they act on the whole
            design rather than on any one part of it. */
@@ -1149,6 +1170,19 @@
            would drop it from the outline as well, and the page would have no <h1> at all
            on a phone. */
         @media (max-width: 480px) {
+            .home-link {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+
+            .home-link-full {
+                display: none;
+            }
+
+            .home-link-short {
+                display: inline;
+            }
+
             #topbar h1 {
                 position: absolute;
                 width: 1px;
@@ -1174,6 +1208,8 @@
         <button id="sidebar-toggle" class="sidebar-toggle" type="button"
                 title="Hide sidebar" aria-label="Toggle sidebar"
                 aria-expanded="true" aria-controls="sidebar">&#9776;</button>
+        <a class="home-link" href="./" title="Back to the toolbox" aria-label="Toolbox"><span
+           class="home-link-full">Toolbox /</span><span class="home-link-short">&lsaquo;</span></a>
         <h1>Guilloch&eacute; Generator</h1>
         <div class="topbar-actions">
             <!-- Grouped, and the anchor the message hangs from: it is about these two
