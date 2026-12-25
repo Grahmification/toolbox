@@ -13,6 +13,9 @@
    *   with `labelSide: 'end'` (horizontal only) on the line past the right arrow.
    * - `angle`: an arc centred on `center` from angle `from` to `to` (degrees, anticlockwise from
    *   +x as seen on screen), with extension lines from features `a` and `b` on the two legs.
+   * - `level`: a horizontal line from feature `from` to x = `to`, with the label past its end. For
+   *   diameters whose axis is outside the drawing.
+   * - `leader`: an arrow pointing at `at` from `to`, below it, with the label under `to`. For radii.
    */
   export type DimShape =
     | {
@@ -31,7 +34,9 @@
         readonly to: number;
         readonly a: Pt;
         readonly b: Pt;
-      };
+      }
+    | { readonly kind: 'leader'; readonly at: Pt; readonly to: Pt }
+    | { readonly kind: 'level'; readonly from: Pt; readonly to: number };
 </script>
 
 <script lang="ts">
@@ -190,14 +195,39 @@
     );
     const mid = (from + to) / 2;
     const cos = Math.cos(rad(mid));
-    const labelPt = at(mid, radius + LABEL_GAP);
+    const align = cos < -0.3 ? 'end' : cos > 0.3 ? 'start' : 'middle';
+    // Above or below the arc, the label has to clear it by half its height as well.
+    const clear = align === 'middle' ? (ASCENT + DESCENT) / 2 : 0;
+    const labelPt = at(mid, radius + LABEL_GAP + clear);
     return {
       path: `M${p1.x} ${p1.y}A${radius} ${radius} 0 ${large} 0 ${p2.x} ${p2.y}`,
       extensions,
       arrows: [arrow(p1, add({ x: 0, y: 0 }, tangent(from), -1)), arrow(p2, tangent(to))],
       // Centre the text height on the arc's midpoint.
       labelAt: { x: labelPt.x, y: labelPt.y + MIDDLE - 1 },
-      align: cos < -0.3 ? 'end' : cos > 0.3 ? 'start' : 'middle',
+      align,
+    };
+  }
+
+  function leader(at: Pt, to: Pt): Drawn {
+    const length = Math.hypot(at.x - to.x, at.y - to.y);
+    return {
+      path: `M${to.x} ${to.y}L${at.x} ${at.y}`,
+      extensions: [],
+      arrows: [arrow(at, { x: (at.x - to.x) / length, y: (at.y - to.y) / length })],
+      labelAt: { x: to.x, y: to.y + LABEL_GAP + ASCENT - DESCENT },
+      align: 'middle',
+    };
+  }
+
+  function level(from: Pt, to: number): Drawn {
+    const side = to < from.x ? -1 : 1;
+    return {
+      path: `M${from.x} ${from.y}H${to}`,
+      extensions: [],
+      arrows: [],
+      labelAt: { x: to + side * LABEL_GAP, y: from.y + MIDDLE },
+      align: side < 0 ? 'end' : 'start',
     };
   }
 
@@ -230,7 +260,11 @@
   const drawn = $derived(
     shape.kind === 'linear'
       ? linear(shape.dir, shape.a, shape.b, shape.at, total, shape.labelSide)
-      : angle(shape.center, shape.radius, shape.from, shape.to, shape.a, shape.b),
+      : shape.kind === 'level'
+        ? level(shape.from, shape.to)
+        : shape.kind === 'leader'
+          ? leader(shape.at, shape.to)
+          : angle(shape.center, shape.radius, shape.from, shape.to, shape.a, shape.b),
   );
 
   const offset = $derived(

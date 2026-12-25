@@ -19,6 +19,13 @@
       description:
         'Dimensioned drawings and tolerances for metric hex nuts, thin (jam) nuts and nylon-insert lock nuts.',
     },
+    {
+      href: `${base}thread-machining`,
+      icon: 'thread',
+      title: 'Thread machining',
+      description:
+        'Limits, readings over wires and thread milling values for metric threads of any diameter and pitch.',
+    },
   ];
 
   // Standalone pages in public/, copied as-is, so the URL keeps its .html extension.
@@ -66,6 +73,11 @@
                   <path d="M13.5 2.5v3.5h5V2.5" />
                   <path d="M11 11.5v16l2 2h6l2-2v-16" />
                   <path class="thin" d="M11 15.5l10-2M11 19l10-2M11 22.5l10-2M11 26l10-2" />
+                {:else if item.icon === 'thread'}
+                  <!-- Section through engaged threads: nut above, screw below. -->
+                  <path d="M2.5 19.5l6.5-11h3l6.5 11h3l6.5-11h1.5" />
+                  <path class="thin" d="M2.5 24.5h1.5l6.5-11l6.5 11h6l6.5-11" />
+                  <path class="thin" d="M2.5 3.5h27M2.5 28.5h27" />
                 {:else if item.icon === 'timer'}
                   <!-- Stopwatch: crown, face, hand. -->
                   <path d="M13 2.5h6M16 2.5v4" />
