@@ -89,7 +89,7 @@ For a 60° cutter of diameter `Dc` with tip flat `w`, cutting to the target pitc
 
 Warnings:
 
-- The tip is too wide, so the root isn't cleared and the mating crest could touch. This is stricter for the internal thread, at about P/8.
+- The tip is too wide, so the root isn't cleared and the mating crest could touch. This is stricter for the internal thread, at about P/8. The external limit is the basic D1 plus the deviation (`clearRoot`), about P/4. That is above the rounded-root maximum in the table, so a root between the two gives no warning.
 - The tip is too narrow, so the external root is deeper than its minimum.
 - The cutter doesn't fit the bore, or is large compared with it. A large cutter on a helical path also cuts into the flanks of an internal thread. Start with a rule of thumb (over about 2/3 of the diameter) rather than calculating the error.
 
@@ -133,6 +133,8 @@ src/calcs/thread-machining/
   iso/tolerances.ts (+ test)   # table lookup, formulas and grade multipliers
   iso/classes.ts (+ test)      # parse and format classes such as 5g6g
   iso/presets.ts (+ test)      # standard sizes and pitches
+  iso/thread.ts                # ISO profile, and tolerances of a class in mm with their sources
+  iso/published.fixture.ts     # published 6g and 6H limits shared by the tests
   profile.ts (+ test)          # basic sizes from an angle and truncations
   limits.ts (+ test)           # limits, targets, clearance and coating
   wires.ts (+ test)            # three-wire measurement
@@ -154,7 +156,7 @@ Reuse `Dim`, `formatNumber`, `writeParams`, `Dimension.svelte` and the part draw
 ## Steps
 
 1. **Tolerance data (done).** Collect the published tables from at least two agreeing sources, check the formulas and multipliers above against them, and write `iso/` with tests.
-2. **Calculations.** Profile, limits, coating, wires and milling, with tests.
+2. **Calculations (done).** Profile, limits, coating, wires and milling, with tests.
 3. **Layout mock-up.** A working page with real numbers and plain styling, with a placeholder for the drawing. Compare the scrolling and tabbed versions in the browser. **Graham picks one before going on.**
 4. **Drawing.** Geometry and layout with tests, then the view and highlighting.
 5. **Finish the page.** Warnings, tooltips, URL state, footer note and home card.
