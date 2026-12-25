@@ -15,6 +15,8 @@ describe('calculate', () => {
   it('flags sizes and tolerances outside the standard', () => {
     expect(run('')).toMatchObject({ standard: true, calculated: false, excluded: false });
     expect(run('?d=13.7&p=0.8')).toMatchObject({ standard: false, calculated: true });
+    expect(run('?d=355&p=6').outsideStandard).toBe(false);
+    expect(run('?d=400&p=6').outsideStandard).toBe(true);
   });
 
   it('suggests a cutter that works for every standard size', () => {

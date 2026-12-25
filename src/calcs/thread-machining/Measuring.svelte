@@ -60,8 +60,10 @@
     </tbody>
   </table>
   {#each warnings as warning (warning)}<p class="warning">{WARNINGS[warning]}</p>{/each}
-  <p class="muted small-text">
-    Thread micrometers read the pitch diameter directly: use the d<sub>2</sub> limits.
+  <p class="muted small-text note">
+    Readings include the correction for the lead angle. The best wire touches the flanks at the
+    pitch line, where errors in the thread angle matter least. A thread micrometer reads the pitch
+    diameter directly, so use the limits of d<sub>2</sub> instead.
   </p>
 </section>
 
@@ -89,6 +91,11 @@
   .n {
     text-align: right;
     font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    max-width: 75ch;
+    margin-bottom: 0;
   }
 
   .warning {

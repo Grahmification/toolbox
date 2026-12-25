@@ -104,6 +104,7 @@
       onchange={(pitch) => pitch !== null && change({ pitch })}
     />
     <ClassInput
+      name="ext"
       legend="Screw class: {formatClass(inputs.external)}"
       crestLabel="Major"
       pitchGrades={EXTERNAL_PITCH_GRADES}
@@ -115,6 +116,7 @@
       onchange={(pitch, major, position) => change({ external: { pitch, major, position } })}
     />
     <ClassInput
+      name="int"
       legend="Nut class: {formatClass(inputs.internal)}"
       crestLabel="Minor"
       pitchGrades={INTERNAL_GRADES}
@@ -146,12 +148,23 @@
   {#if results}
     {#if !results.standard || results.calculated || results.excluded}
       <div class="notes small-text">
-        {#if !results.standard}<p>Not a standard diameter and pitch combination.</p>{/if}
-        {#if results.calculated}
-          <p>Some tolerances aren't in the published tables, so they're calculated.</p>
+        {#if !results.standard}<p>Not a standard combination of diameter and pitch.</p>{/if}
+        {#if results.outsideStandard}
+          <p>
+            The standard only covers diameters over 0.99 mm and up to 355 mm. These tolerances
+            extend its formulas beyond that, so treat them as a rough guide.
+          </p>
+        {:else if results.calculated}
+          <p>
+            Some of these tolerances aren't in the standard's tables, so they're calculated with its
+            formulas.
+          </p>
         {/if}
         {#if results.excluded}
-          <p>The standard leaves out one of these grades or positions for this pitch.</p>
+          <p>
+            The standard leaves out one of the chosen grades or positions for this pitch, as it's
+            too coarse. Its tolerance is calculated.
+          </p>
         {/if}
       </div>
     {/if}
@@ -193,6 +206,13 @@
     <p class="status error" role="alert">{problem}</p>
   {/if}
 </main>
+
+<footer class="footer">
+  ISO metric threads (60°), single start. Tolerances are for a normal length of engagement. Check
+  against the standard before relying on them for critical work, and prove out milling values with a
+  test cut. The drawing is to scale, apart from the root of the nut, which may be any shape that
+  clears the screw.
+</footer>
 
 <style>
   .page {

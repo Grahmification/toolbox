@@ -52,6 +52,13 @@
     />
   {/if}
 </div>
+{#if inputs.externalCoating || inputs.internalCoating}
+  <p class="muted small-text note">
+    The chosen class applies to the finished, coated thread. A coating changes the pitch diameter by
+    four times its thickness and the other diameters by twice. The thickness is taken as exact, so
+    any variation in it uses up part of the tolerance: aim for the target.
+  </p>
+{/if}
 <p class="panel clearance">
   Pitch diameter clearance: <strong class="num">
     {formatNumber(clearance.min)} to {formatNumber(clearance.max)} mm
@@ -63,6 +70,11 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
     gap: 12px;
+  }
+
+  .note {
+    max-width: 75ch;
+    margin: 10px 0 0;
   }
 
   .clearance {

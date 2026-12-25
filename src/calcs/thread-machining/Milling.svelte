@@ -22,9 +22,12 @@
     'cutter-large': 'The cutter is large for this thread and will also cut into the flanks.',
   };
 
+  /** There's no path if the cutter is as large as the thread. */
+  const positive = (v: number) => (v > 0 ? formatNumber(v) : '–');
+
   const ROWS: readonly (readonly [string, (path: MillingPath) => string])[] = [
-    ['Path diameter (cutter centre)', (p) => formatNumber(p.pathDiameter)],
-    ['Path radius', (p) => formatNumber(p.pathRadius)],
+    ['Path diameter (cutter centre)', (p) => positive(p.pathDiameter)],
+    ['Path radius', (p) => positive(p.pathRadius)],
     ['Root diameter', (p) => formatNumber(p.rootDiameter)],
     ['Radial depth of cut', (p) => formatNumber(p.radialDepth)],
     ['Axial travel per turn', (p) => formatNumber(p.pitch)],
@@ -74,6 +77,12 @@
   {#each internal.warnings as warning (warning)}<p class="warning">
       Nut: {WARNINGS[warning]}
     </p>{/each}
+  <p class="muted small-text note">
+    For a 60° cutter with one row of teeth, cutting to the target pitch diameter. The tip flat is
+    the width of the flat at the end of the teeth. If the fields are empty, a typical cutter is
+    used. A flat tip leaves corners in the root: where the screw's root radius matters, use a cutter
+    with a tip radius of at least {formatNumber(results.externalMachined.rootRadius.min)} mm.
+  </p>
 </section>
 
 <style>
@@ -106,6 +115,11 @@
   .n {
     text-align: right;
     font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    max-width: 75ch;
+    margin-bottom: 0;
   }
 
   .warning {

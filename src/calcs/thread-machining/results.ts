@@ -2,6 +2,7 @@
 
 import type { Inputs } from './inputs';
 import { isStandard } from './iso/presets';
+import { diameterRange } from './iso/tolerances';
 import { externalTolerances, internalTolerances, ISO_FORM } from './iso/thread';
 import {
   externalBeforeCoating,
@@ -60,6 +61,8 @@ export function calculate(inputs: Inputs) {
       internal: millInternal(ISO_FORM, pitch, internalMachined, cutter),
     },
     standard: isStandard(d, pitch),
+    /** The standard has no tolerances for diameters this small or large. */
+    outsideStandard: diameterRange(d) === null,
     calculated: sources.includes('calculated'),
     excluded: sources.includes('excluded'),
   };

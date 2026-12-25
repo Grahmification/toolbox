@@ -1,6 +1,8 @@
 <script lang="ts" generics="P extends number, C extends number, Z extends string">
   // Tolerance class as three selects: pitch diameter grade, crest diameter grade and position.
   interface Props {
+    /** Start of the selects' names. */
+    name: string;
     legend: string;
     /** Name of the crest diameter: major for the screw, minor for the nut. */
     crestLabel: string;
@@ -14,6 +16,7 @@
   }
 
   let {
+    name,
     legend,
     crestLabel,
     pitchGrades,
@@ -30,19 +33,31 @@
   <legend>{legend}</legend>
   <label>
     <span>Pitch</span>
-    <select class="input" bind:value={() => pitch, (v) => onchange(v, crest, position)}>
+    <select
+      name="{name}-pitch"
+      class="input"
+      bind:value={() => pitch, (v) => onchange(v, crest, position)}
+    >
       {#each pitchGrades as grade (grade)}<option value={grade}>{grade}</option>{/each}
     </select>
   </label>
   <label>
     <span>{crestLabel}</span>
-    <select class="input" bind:value={() => crest, (v) => onchange(pitch, v, position)}>
+    <select
+      name="{name}-crest"
+      class="input"
+      bind:value={() => crest, (v) => onchange(pitch, v, position)}
+    >
       {#each crestGrades as grade (grade)}<option value={grade}>{grade}</option>{/each}
     </select>
   </label>
   <label>
     <span>Position</span>
-    <select class="input" bind:value={() => position, (v) => onchange(pitch, crest, v)}>
+    <select
+      name="{name}-position"
+      class="input"
+      bind:value={() => position, (v) => onchange(pitch, crest, v)}
+    >
       {#each positions as p (p)}<option value={p}>{p}</option>{/each}
     </select>
   </label>

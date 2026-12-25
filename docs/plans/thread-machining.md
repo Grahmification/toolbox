@@ -160,8 +160,8 @@ Reuse `Dim`, `formatNumber`, `writeParams`, `Dimension.svelte` and the part draw
 2. **Calculations (done).** Profile, limits, coating, wires and milling, with tests.
 3. **Layout mock-up (done: tabs).** A working page with real numbers and plain styling, with a placeholder for the drawing. Compare the scrolling and tabbed versions in the browser. **Graham picks one before going on.**
 4. **Drawing (done).** Geometry and layout with tests, then the view and highlighting.
-5. **Finish the page.** Warnings, tooltips, URL state, footer note and home card.
-6. **Check in the browser.** M1.6, M10 and M100, a custom size, a coated thread, light and dark, narrow and wide.
+5. **Finish the page (done).** Warnings, tooltips, URL state, footer note and home card.
+6. **Check in the browser (done).** M1.6, M10 and M100, a custom size, a coated thread, light and dark, narrow and wide.
 
 ## Reference values for tests
 
