@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { readInputs } from './inputs';
+import { STANDARD_SIZES, standardPitches } from './iso/presets';
+import { calculate } from './results';
+
+const run = (search: string) => calculate(readInputs(new URLSearchParams(search)));
+
+describe('calculate', () => {
+  it('takes coating thickness in µm', () => {
+    const { external, externalMachined, internal, internalMachined } = run('?extcoat=8');
+    expect(externalMachined.pitch.max).toBeCloseTo(external.pitch.max - 0.032, 9);
+    expect(internalMachined).toEqual(internal);
+  });
+
+  it('flags sizes and tolerances outside the standard', () => {
+    expect(run('')).toMatchObject({ standard: true, calculated: false, excluded: false });
+    expect(run('?d=13.7&p=0.8')).toMatchObject({ standard: false, calculated: true });
+  });
+
+  it('suggests a cutter that works for every standard size', () => {
+    for (const size of STANDARD_SIZES) {
+      for (const pitch of standardPitches(size)) {
+        const { milling } = run(`?d=${size.d}&p=${pitch}`);
+        const warnings = [...milling.external.warnings, ...milling.internal.warnings];
+        expect(warnings, `M${size.d} × ${pitch}`).toEqual([]);
+      }
+    }
+  });
+});

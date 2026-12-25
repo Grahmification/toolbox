@@ -1,0 +1,41 @@
+// Rows of the dimension tables.
+
+import type { Row } from '../../lib/components/DimensionTable.svelte';
+import type { ExternalLimits, InternalLimits, Limits } from './limits';
+import type { BasicSizes } from './profile';
+
+/** Makes rows highlight together with the drawing, which names its dimensions by symbol. */
+export const linked = (rows: readonly Row[]): Row[] => rows.map((r) => ({ ...r, name: r.symbol }));
+
+const row = (symbol: string, description: string, nom: number, limits: Limits): Row => ({
+  symbol,
+  description,
+  dim: { nom, min: limits.min, max: limits.max },
+  target: limits.target,
+});
+
+export function externalRows(basic: BasicSizes, limits: ExternalLimits): Row[] {
+  return [
+    row('d', 'Major diameter', basic.major, limits.major),
+    row('d2', 'Pitch diameter', basic.pitch, limits.pitch),
+    {
+      symbol: 'd3',
+      description: 'Minor diameter',
+      dim: { nom: basic.externalMinor, ...limits.minor },
+      hint: 'Bottom of the rounded root. The standard gives it no tolerance. The maximum is for the basic root shape on the largest pitch diameter, and the minimum is for the smallest allowed root radius on the smallest pitch diameter.',
+    },
+  ];
+}
+
+export function internalRows(basic: BasicSizes, limits: InternalLimits): Row[] {
+  return [
+    {
+      symbol: 'D',
+      description: 'Major diameter',
+      dim: { nom: basic.major, ...limits.major },
+      hint: 'Only a minimum: the root may be deeper, as long as it clears the screw.',
+    },
+    row('D2', 'Pitch diameter', basic.pitch, limits.pitch),
+    row('D1', 'Minor diameter', basic.internalMinor, limits.minor),
+  ];
+}

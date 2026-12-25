@@ -1,0 +1,98 @@
+<script lang="ts">
+  // Readings over three wires, before coating and finished.
+  import NumberInput from '../../lib/components/NumberInput.svelte';
+  import { formatNumber } from '../../lib/format';
+  import { RANGES, type Inputs } from './inputs';
+  import type { Results } from './results';
+  import type { WireWarning } from './wires';
+
+  interface Props {
+    inputs: Inputs;
+    results: Results;
+    onchange: (change: Partial<Inputs>) => void;
+  }
+
+  let { inputs, results, onchange }: Props = $props();
+  const { best, finished, machined } = $derived(results.wires);
+
+  const WARNINGS: Record<WireWarning, string> = {
+    'near-crest': 'The wire is too large: it touches the flanks near the crest, or misses them.',
+    'near-root': 'The wire is too small: it touches the flanks near the root, or rests on it.',
+    'below-crest': 'The wire can sit below the crests at the limits. Use a larger wire.',
+  };
+
+  const readings = $derived(
+    inputs.externalCoating
+      ? [
+          { label: 'Before coating', ...machined },
+          { label: 'Finished', ...finished },
+        ]
+      : [{ label: 'Over wires', ...finished }],
+  );
+  const warnings = $derived([...new Set(readings.flatMap((r) => r.warnings))]);
+</script>
+
+<section class="panel">
+  <h2 class="panel-title">Measuring the screw over three wires</h2>
+  <NumberInput
+    label="Wire diameter"
+    name="wire"
+    value={inputs.wire}
+    {...RANGES.wire}
+    placeholder="{formatNumber(best)} (best)"
+    onchange={(wire) => onchange({ wire })}
+  />
+  <table>
+    <thead>
+      <tr>
+        <th>Reading (mm)</th><th class="n">Min</th><th class="n">Target</th><th class="n">Max</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each readings as { label, reading } (label)}
+        <tr>
+          <th>{label}</th>
+          <td class="n">{formatNumber(reading.min)}</td>
+          <td class="n">{formatNumber(reading.target)}</td>
+          <td class="n">{formatNumber(reading.max)}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+  {#each warnings as warning (warning)}<p class="warning">{WARNINGS[warning]}</p>{/each}
+  <p class="muted small-text">
+    Thread micrometers read the pitch diameter directly: use the d<sub>2</sub> limits.
+  </p>
+</section>
+
+<style>
+  table {
+    margin-top: 10px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    padding: 4px 10px;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .n {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .warning {
+    margin: 8px 0 0;
+    color: var(--warn);
+  }
+</style>

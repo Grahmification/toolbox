@@ -102,14 +102,14 @@ Warnings:
 
 ## Page layout
 
-Not settled: try one scrolling page first, but tabs are also appealing. Each section below the drawing is its own component taking the results as props, so changing to tabs only touches `App.svelte`.
+Settled at step 3: inputs and drawing at the top, with dimensions, measuring and thread milling as tabs below. The selected tab goes in the URL. Each tab is its own component taking the results as props.
 
 ```
 ┌ Inputs: preset | diameter | pitch | external class | internal class | coating ┐
 ├ Drawing: engaged profiles with tolerance bands                                ┤
-├ Dimensions: external and internal tables                                      ┤   ← these three
-├ Measuring: wire size, reading over wires                                      ┤     become tabs
-└ Thread milling: cutter diameter, tip flat → path diameters                    ┘     if preferred
+├ Dimensions: external and internal tables                                      ┤   ← tabs
+├ Measuring: wire size, reading over wires                                      ┤
+└ Thread milling: cutter diameter, tip flat → path diameters                    ┘
 ```
 
 - **Tables:** basic, min, target and max for major, pitch and minor diameter. With a coating, add the sizes to machine. Also show the pitch diameter clearance, min and max.
@@ -118,7 +118,7 @@ Not settled: try one scrolling page first, but tabs are also appealing. Each sec
 
 ## Drawing
 
-- Section along the axis, zoomed in on about two pitches with the nut above and the screw below. The thread axis is off the drawing, so diameters are dimensioned from a broken-off centre line.
+- Section along the axis, zoomed in on about two pitches with the nut above and the screw below. The thread axis is off the drawing, so each diameter is a level line from its feature to a label beside the section (screw left, nut right, like the tables). This replaced dimension lines from a broken-off centre line, which need too much width on phones.
 - Tolerance bands at **true scale**. On M10 × 1.5 at 200 px per pitch, the 0.132 mm external pitch tolerance is about 18 px and the 0.032 mm allowance about 4 px, so no exaggeration is needed.
 - Each part is solid at its minimum material, with the band up to its maximum material shaded. The basic profile is a thin line. Show finished sizes, not pre-coating sizes.
 - Dimensions for d, d2, d3, D, D2, D1, P and the 60° angle, highlighting together with the table as on the other pages.
@@ -136,12 +136,13 @@ src/calcs/thread-machining/
   iso/thread.ts                # ISO profile, and tolerances of a class in mm with their sources
   iso/published.fixture.ts     # published 6g and 6H limits shared by the tests
   profile.ts (+ test)          # basic sizes from an angle and truncations
+  results.ts (+ test)          # everything the page shows, from its inputs
   limits.ts (+ test)           # limits, targets, clearance and coating
   wires.ts (+ test)            # three-wire measurement
   milling.ts (+ test)          # thread mill path values and warnings
   inputs.ts (+ test)           # URL and form values to valid inputs
   table.ts (+ test)            # table rows and tooltips
-  Measuring.svelte, Milling.svelte
+  ClassInput.svelte, Dimensions.svelte, Measuring.svelte, Milling.svelte
   App.svelte, main.ts
   drawing/geometry.ts (+ test), layout.ts (+ test), Drawing.svelte
 src/lib/components/NumberInput.svelte
@@ -157,8 +158,8 @@ Reuse `Dim`, `formatNumber`, `writeParams`, `Dimension.svelte` and the part draw
 
 1. **Tolerance data (done).** Collect the published tables from at least two agreeing sources, check the formulas and multipliers above against them, and write `iso/` with tests.
 2. **Calculations (done).** Profile, limits, coating, wires and milling, with tests.
-3. **Layout mock-up.** A working page with real numbers and plain styling, with a placeholder for the drawing. Compare the scrolling and tabbed versions in the browser. **Graham picks one before going on.**
-4. **Drawing.** Geometry and layout with tests, then the view and highlighting.
+3. **Layout mock-up (done: tabs).** A working page with real numbers and plain styling, with a placeholder for the drawing. Compare the scrolling and tabbed versions in the browser. **Graham picks one before going on.**
+4. **Drawing (done).** Geometry and layout with tests, then the view and highlighting.
 5. **Finish the page.** Warnings, tooltips, URL state, footer note and home card.
 6. **Check in the browser.** M1.6, M10 and M100, a custom size, a coated thread, light and dark, narrow and wide.
 

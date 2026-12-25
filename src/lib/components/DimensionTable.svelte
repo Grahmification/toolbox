@@ -8,6 +8,8 @@
     /** Name of the dimension in the drawing, for rows that are drawn. */
     readonly name?: string;
     readonly dim?: Dim;
+    /** Size to aim for, for tables with a target column. */
+    readonly target?: number;
     /** Text for the nominal column instead of a number, for rows without limits. */
     readonly text?: string;
     /** Muted note after the description. */
@@ -25,13 +27,28 @@
 
   interface Props {
     rows: readonly Row[];
+    title?: string;
+    /** Heading of the nominal column. */
+    nominal?: string;
+    /** Adds a target column between the limits. */
+    showTarget?: boolean;
     /** Name of the dimension highlighted in both the drawing and the table. */
     active?: string | null;
     /** Called with a drawn row's name on hover, and null when the pointer leaves. */
     onactive?: (name: string | null) => void;
   }
 
-  let { rows, active = null, onactive }: Props = $props();
+  let {
+    rows,
+    title = 'Dimensions (mm)',
+    nominal = 'Nominal',
+    showTarget = false,
+    active = null,
+    onactive,
+  }: Props = $props();
+
+  // Unique, as a page can have several tables.
+  const tipId = $props.id();
 
   // One tooltip for the table, positioned in the panel rather than the table's scrolling
   // wrapper so it isn't clipped. Shown on hover, and on focus for keyboards and touch.
@@ -58,15 +75,16 @@
 </script>
 
 <section class="panel table-panel" bind:this={tablePanel}>
-  <h2 class="panel-title">Dimensions (mm)</h2>
+  <h2 class="panel-title">{title}</h2>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th scope="col">Symbol</th>
           <th scope="col" class="desc">Description</th>
-          <th scope="col" class="n">Nominal</th>
+          <th scope="col" class="n">{nominal}</th>
           <th scope="col" class="n">Min</th>
+          {#if showTarget}<th scope="col" class="n">Target</th>{/if}
           <th scope="col" class="n">Max</th>
         </tr>
       </thead>
@@ -86,7 +104,7 @@
                 <button
                   type="button"
                   class="hint"
-                  aria-describedby={tip?.symbol === row.symbol ? 'dim-tip' : undefined}
+                  aria-describedby={tip?.symbol === row.symbol ? tipId : undefined}
                   onpointerenter={(e) => showTip(row, e.currentTarget)}
                   onpointerleave={(e) => e.pointerType !== 'touch' && hideTip(row)}
                   onfocus={(e) => showTip(row, e.currentTarget)}
@@ -101,10 +119,16 @@
               {#if row.note}<span class="muted note">({row.note})</span>{/if}
             </td>
             {#if row.text !== undefined}
-              <td class="n" colspan="3">{row.text}</td>
+              <td class="n" colspan={showTarget ? 4 : 3}>{row.text}</td>
             {:else}
               <td class="n">{fmt(row.dim?.nom, row.unit)}</td>
               <td class="n">{fmt(row.dim?.min, row.unit)}</td>
+              {#if showTarget}
+                <!-- The middle of two limits can end in half a µm. -->
+                <td class="n">
+                  {row.target === undefined ? '' : formatNumber(row.target, { maxDecimals: 4 })}
+                </td>
+              {/if}
               <td class="n">{fmt(row.dim?.max, row.unit)}</td>
             {/if}
           </tr>
@@ -114,7 +138,7 @@
   </div>
   {#if tip}
     <div
-      id="dim-tip"
+      id={tipId}
       class="tip"
       role="tooltip"
       style:left="{tip.x}px"
