@@ -47,6 +47,8 @@ export interface Layout {
   /** Left and right edges of the section. */
   readonly left: number;
   readonly right: number;
+  /** Left edge of the labels beside the section. The space before it is free. */
+  readonly labelsLeft: number;
   /** Half the length of thread shown, mm. */
   readonly halfLength: number;
   /** Maps a point in the section, in mm, to px. */
@@ -154,6 +156,7 @@ export function drawingLayout(
     height: rootBottom.y + SCREW_BODY,
     left,
     right,
+    labelsLeft: left - leftMargin,
     halfLength: (pitches * pitch) / 2,
     toPx,
     bars: [...bars(-1, screwDims), ...bars(1, nutDims)],

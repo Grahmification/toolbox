@@ -33,6 +33,10 @@
       .map(({ x, y }, i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`)
       .join('');
 
+  /** Room the legend needs to go left of the drawing, under the title. Otherwise it goes below. */
+  const LEGEND_WIDTH = 130;
+  const legendBeside = $derived(layout !== null && layout.labelsLeft >= LEGEND_WIDTH);
+
   /** Solid part: everything from its smallest outline to the top or bottom of the drawing. */
   function solid({ leastMaterial }: Outlines, edge: number) {
     const [first, last] = [leastMaterial[0]!, leastMaterial.at(-1)!];
@@ -85,7 +89,7 @@
         <Dimension {...dim} {active} {onactive} />
       {/each}
     </svg>
-    <ul class="legend muted small-text">
+    <ul class="legend muted small-text" class:beside={legendBeside}>
       <li><span class="swatch nut"></span>Nut tolerance</li>
       <li><span class="swatch screw"></span>Screw tolerance</li>
       <li><span class="line"></span>Basic profile</li>
@@ -95,6 +99,7 @@
 
 <style>
   .drawing {
+    position: relative;
     --solid: color-mix(in srgb, var(--text-primary) 14%, var(--surface));
     --nut-band: #2f9e6e;
     --screw-band: #9a5fd0;
@@ -141,6 +146,14 @@
     margin: 8px 0 0;
     padding: 0;
     list-style: none;
+  }
+
+  .legend.beside {
+    position: absolute;
+    top: 0;
+    left: 0;
+    flex-direction: column;
+    margin: 0;
   }
 
   .legend li {

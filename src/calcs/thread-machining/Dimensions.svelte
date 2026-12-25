@@ -59,7 +59,7 @@
     any variation in it uses up part of the tolerance: aim for the target.
   </p>
 {/if}
-<p class="panel clearance">
+<p class="clearance">
   Pitch diameter clearance: <strong class="num">
     {formatNumber(clearance.min)} to {formatNumber(clearance.max)} mm
   </strong>
@@ -78,6 +78,6 @@
   }
 
   .clearance {
-    margin: 12px 0 0;
+    margin: 8px 0 0;
   }
 </style>

@@ -34,47 +34,61 @@
 
 <section class="panel">
   <h2 class="panel-title">Measuring the screw over three wires</h2>
-  <NumberInput
-    label="Wire diameter"
-    name="wire"
-    value={inputs.wire}
-    {...RANGES.wire}
-    placeholder="{formatNumber(best)} (best)"
-    onchange={(wire) => onchange({ wire })}
-  />
-  <p class="small-text range">
-    Wires from <strong class="num">
-      {formatNumber(range.min)} to {formatNumber(range.max)} mm
-    </strong> work for this thread.
-  </p>
-  <table>
-    <thead>
-      <tr>
-        <th>Reading (mm)</th><th class="n">Min</th><th class="n">Target</th><th class="n">Max</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each readings as { label, reading } (label)}
+  <div class="columns">
+    <div>
+      <NumberInput
+        label="Wire diameter"
+        name="wire"
+        value={inputs.wire}
+        {...RANGES.wire}
+        placeholder="{formatNumber(best)} (best)"
+        onchange={(wire) => onchange({ wire })}
+      />
+      <p class="small-text range">
+        Wires from <strong class="num">
+          {formatNumber(range.min)} to {formatNumber(range.max)} mm
+        </strong> work for this thread.
+      </p>
+      {#each warnings as warning (warning)}<p class="warning">{WARNINGS[warning]}</p>{/each}
+    </div>
+    <table>
+      <thead>
         <tr>
-          <th>{label}</th>
-          <td class="n">{formatNumber(reading.min)}</td>
-          <td class="n">{formatNumber(reading.target)}</td>
-          <td class="n">{formatNumber(reading.max)}</td>
+          <th>Reading (mm)</th><th class="n">Min</th><th class="n">Target</th><th class="n">Max</th>
         </tr>
-      {/each}
-    </tbody>
-  </table>
-  {#each warnings as warning (warning)}<p class="warning">{WARNINGS[warning]}</p>{/each}
-  <p class="muted small-text note">
-    Readings include the correction for the lead angle. The best wire touches the flanks at the
-    pitch line, where errors in the thread angle matter least. A thread micrometer reads the pitch
-    diameter directly, so use the limits of d<sub>2</sub> instead.
-  </p>
+      </thead>
+      <tbody>
+        {#each readings as { label, reading } (label)}
+          <tr>
+            <th>{label}</th>
+            <td class="n">{formatNumber(reading.min)}</td>
+            <td class="n">{formatNumber(reading.target)}</td>
+            <td class="n">{formatNumber(reading.max)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    <p class="muted small-text note">
+      Readings include the correction for the lead angle. The best wire touches the flanks at the
+      pitch line, where errors in the thread angle matter least. A thread micrometer reads the pitch
+      diameter directly, so use the limits of d<sub>2</sub> instead.
+    </p>
+  </div>
 </section>
 
 <style>
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 40px;
+  }
+
+  .columns > div {
+    max-width: 320px;
+  }
+
   table {
-    margin-top: 10px;
     border-collapse: collapse;
     font-size: 14px;
   }
@@ -103,8 +117,9 @@
   }
 
   .note {
-    max-width: 75ch;
-    margin-bottom: 0;
+    flex: 1 1 280px;
+    max-width: 60ch;
+    margin: 0;
   }
 
   .warning {

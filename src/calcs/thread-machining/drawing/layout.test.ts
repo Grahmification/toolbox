@@ -59,6 +59,10 @@ describe('drawingLayout', () => {
     }
   });
 
+  it.each(SIZES)('leaves room for the legend on a full-width page: %s', (search) => {
+    expect(layout(search, 1148).labelsLeft).toBeGreaterThan(130);
+  });
+
   it('shows fewer pitches when narrow', () => {
     const pitches = (width: number) => {
       const { halfLength, pitch } = layout('', width);

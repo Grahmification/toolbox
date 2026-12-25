@@ -221,6 +221,15 @@
     gap: 12px;
   }
 
+  /* Less space around the footer than usual, so the page fits on a normal monitor. */
+  .page {
+    padding-bottom: 8px;
+  }
+
+  .footer {
+    padding: 4px 12px 12px;
+  }
+
   .controls {
     display: flex;
     flex-wrap: wrap;
