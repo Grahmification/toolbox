@@ -19,6 +19,26 @@ describe('calculate', () => {
     expect(run('?d=400&p=6').outsideStandard).toBe(true);
   });
 
+  it('gives a range of wires that all work, for every standard size', () => {
+    for (const size of STANDARD_SIZES) {
+      for (const pitch of standardPitches(size)) {
+        for (const coating of [0, 5]) {
+          const search = `?d=${size.d}&p=${pitch}&extcoat=${coating}`;
+          const { min, max } = run(search).wires.range;
+          expect(min, search).toBeLessThan(max);
+          const warnings = (wire: number) => {
+            const { finished, machined } = run(`${search}&wire=${wire}`).wires;
+            return [...finished.warnings, ...machined.warnings];
+          };
+          expect(warnings(min), search).toEqual([]);
+          expect(warnings(max), search).toEqual([]);
+          expect(warnings(min - 0.0011), search).not.toEqual([]);
+          expect(warnings(max + 0.0011), search).not.toEqual([]);
+        }
+      }
+    }
+  });
+
   it('suggests a cutter that works for every standard size', () => {
     for (const size of STANDARD_SIZES) {
       for (const pitch of standardPitches(size)) {

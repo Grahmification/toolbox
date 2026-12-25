@@ -13,7 +13,7 @@ import {
 } from './limits';
 import { millExternal, millInternal } from './milling';
 import { basicSizes } from './profile';
-import { bestWire, measureOverWires } from './wires';
+import { bestWire, measureOverWires, wireRange } from './wires';
 
 /**
  * Tip flat that suits both threads at the usual tolerances, as a fraction of the pitch. The nut needs
@@ -51,6 +51,7 @@ export function calculate(inputs: Inputs) {
     clearance: pitchClearance(external, internal),
     wires: {
       best,
+      range: wireRange(ISO_FORM, pitch, [external, externalMachined]),
       wire,
       finished: measureOverWires(ISO_FORM, pitch, external, wire),
       machined: measureOverWires(ISO_FORM, pitch, externalMachined, wire),

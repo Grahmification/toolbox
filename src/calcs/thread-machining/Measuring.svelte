@@ -13,7 +13,7 @@
   }
 
   let { inputs, results, onchange }: Props = $props();
-  const { best, finished, machined } = $derived(results.wires);
+  const { best, range, finished, machined } = $derived(results.wires);
 
   const WARNINGS: Record<WireWarning, string> = {
     'near-crest': 'The wire is too large: it touches the flanks near the crest, or misses them.',
@@ -42,6 +42,11 @@
     placeholder="{formatNumber(best)} (best)"
     onchange={(wire) => onchange({ wire })}
   />
+  <p class="small-text range">
+    Wires from <strong class="num">
+      {formatNumber(range.min)} to {formatNumber(range.max)} mm
+    </strong> work for this thread.
+  </p>
   <table>
     <thead>
       <tr>
@@ -91,6 +96,10 @@
   .n {
     text-align: right;
     font-variant-numeric: tabular-nums;
+  }
+
+  .range {
+    margin: 6px 0 0;
   }
 
   .note {

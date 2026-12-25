@@ -52,28 +52,55 @@ export interface WireMeasurement {
 /** Part of the flank height, at each end, where a wire shouldn't touch. */
 const FLANK_MARGIN = 0.1;
 
-export function measureOverWires(
-  form: ThreadForm,
-  pitch: number,
-  { major, pitch: pitchLimits }: ExternalLimits,
-  wire: number,
-): WireMeasurement {
-  const read = (pitchDiameter: number) => overWires(form, pitch, pitchDiameter, wire);
-  const reading = {
-    min: read(pitchLimits.min),
-    target: read(pitchLimits.target),
-    max: read(pitchLimits.max),
-  };
-
+/** Wire diameters at which each warning starts. */
+function wireLimits(form: ThreadForm, pitch: number, external: ExternalLimits) {
+  const { major, pitch: pitchLimits } = external;
   // The straight flanks are only sure to reach as far down as the mating crest.
   const bottom =
     pitchLimits.target - heightFromPitchLine(form, pitch, form.internalMinorTruncation);
   const margin = FLANK_MARGIN * (major.min - bottom);
-  const contact = contactDiameter(form, pitch, pitchLimits.target, wire);
+
+  // The contact diameter and the reading both grow in proportion to the wire, so each limit follows
+  // from the value for no wire and the growth per mm of wire.
+  const solve = (value: (wire: number) => number, target: number) =>
+    (target - value(0)) / (value(1) - value(0));
+  const contact = (wire: number) => contactDiameter(form, pitch, pitchLimits.target, wire);
+  const smallestReading = (wire: number) => overWires(form, pitch, pitchLimits.min, wire);
+  return {
+    nearCrest: solve(contact, major.min - margin),
+    nearRoot: solve(contact, bottom + margin),
+    belowCrest: solve(smallestReading, major.max),
+  };
+}
+
+/**
+ * Wire diameters that give no warnings for any of the given limits, such as those before and after
+ * coating. Rounded inwards to 0.001 mm, so both ends work.
+ */
+export function wireRange(
+  form: ThreadForm,
+  pitch: number,
+  externals: readonly ExternalLimits[],
+): { readonly min: number; readonly max: number } {
+  const all = externals.map((external) => wireLimits(form, pitch, external));
+  const min = Math.max(...all.flatMap((l) => [l.nearRoot, l.belowCrest]));
+  const max = Math.min(...all.map((l) => l.nearCrest));
+  return { min: (Math.floor(min * 1000) + 1) / 1000, max: Math.floor(max * 1000) / 1000 };
+}
+
+export function measureOverWires(
+  form: ThreadForm,
+  pitch: number,
+  external: ExternalLimits,
+  wire: number,
+): WireMeasurement {
+  const read = (pitchDiameter: number) => overWires(form, pitch, pitchDiameter, wire);
+  const { min, target, max } = external.pitch;
+  const limits = wireLimits(form, pitch, external);
 
   const warnings: WireWarning[] = [];
-  if (contact > major.min - margin) warnings.push('near-crest');
-  if (contact < bottom + margin) warnings.push('near-root');
-  if (reading.min <= major.max) warnings.push('below-crest');
-  return { reading, warnings };
+  if (wire > limits.nearCrest) warnings.push('near-crest');
+  if (wire < limits.nearRoot) warnings.push('near-root');
+  if (wire <= limits.belowCrest) warnings.push('below-crest');
+  return { reading: { min: read(min), target: read(target), max: read(max) }, warnings };
 }
