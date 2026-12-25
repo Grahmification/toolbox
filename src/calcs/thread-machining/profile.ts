@@ -38,16 +38,23 @@ export function roundedRootTruncation(form: ThreadForm, pitch: number, radius: n
   return (radius * (1 / Math.sin(form.halfAngle) - 1)) / triangleHeight(form, pitch);
 }
 
-/** Basic diameters, before any tolerance. */
+/** Radius of a rounded root with this truncation: the reverse of `roundedRootTruncation`. */
+function rootRadius(form: ThreadForm, pitch: number, truncation: number): number {
+  return (truncation * triangleHeight(form, pitch)) / (1 / Math.sin(form.halfAngle) - 1);
+}
+
+/** Basic diameters and root radius, before any tolerance. */
 export interface BasicSizes {
   readonly major: number;
   readonly pitch: number;
   readonly internalMinor: number;
   readonly externalMinor: number;
+  /** Root radius of the external thread. */
+  readonly rootRadius: number;
 }
 
 /**
- * Basic diameters for a major diameter and pitch, rounded to 0.001 mm. Published limits are made
+ * Basic sizes for a major diameter and pitch, rounded to 0.001 mm. Published limits are made
  * by adding tolerances to the rounded sizes, so rounding later would give different limits.
  */
 export function basicSizes(form: ThreadForm, major: number, pitch: number): BasicSizes {
@@ -58,6 +65,7 @@ export function basicSizes(form: ThreadForm, major: number, pitch: number): Basi
     pitch: roundUm(pitchDiameter),
     internalMinor: roundUm(pitchDiameter - height(form.internalMinorTruncation)),
     externalMinor: roundUm(pitchDiameter - height(form.externalRootTruncation)),
+    rootRadius: roundUm(rootRadius(form, pitch, form.externalRootTruncation)),
   };
 }
 

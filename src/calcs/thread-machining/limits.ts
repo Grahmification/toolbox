@@ -43,6 +43,8 @@ export interface ExternalLimits {
    * flat root can be shallower than a rounded one that ends its flanks at the same place.
    */
   readonly clearRoot: number;
+  /** Root radius. Only a minimum is specified. */
+  readonly rootRadius: { readonly min: number };
 }
 
 export interface InternalLimits {
@@ -65,7 +67,8 @@ export function externalLimits(
   const majorMax = basic.major + tolerances.deviation;
   const pitchMax = basic.pitch + tolerances.deviation;
   const pitchMin = pitchMax - tolerances.pitch;
-  const sharpest = roundedRootTruncation(form, pitch, form.minRootRadius * pitch);
+  const minRadius = form.minRootRadius * pitch;
+  const sharpest = roundedRootTruncation(form, pitch, minRadius);
   return {
     major: limits(majorMax - tolerances.major, majorMax),
     pitch: limits(pitchMin, pitchMax),
@@ -74,6 +77,7 @@ export function externalLimits(
       max: roundUm(pitchMax - heightFromPitchLine(form, pitch, form.externalRootTruncation)),
     },
     clearRoot: roundUm(basic.internalMinor + tolerances.deviation),
+    rootRadius: { min: roundUm(minRadius) },
   };
 }
 
@@ -125,6 +129,8 @@ export function externalBeforeCoating(
     pitch: shift(finished.pitch, -growth.pitch),
     minor: { min: finished.minor.min - growth.crest, max: finished.minor.max - growth.crest },
     clearRoot: finished.clearRoot - growth.crest,
+    // The coating fills in the hollow of the root, so its radius ends up smaller.
+    rootRadius: { min: finished.rootRadius.min + thickness },
   };
 }
 

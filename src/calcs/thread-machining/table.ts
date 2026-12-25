@@ -24,6 +24,12 @@ export function externalRows(basic: BasicSizes, limits: ExternalLimits): Row[] {
       dim: { nom: basic.externalMinor, ...limits.minor },
       hint: 'Bottom of the rounded root. The standard gives it no tolerance. The maximum is for the basic root shape on the largest pitch diameter, and the minimum is for the smallest allowed root radius on the smallest pitch diameter.',
     },
+    {
+      symbol: 'R',
+      description: 'Root radius',
+      dim: { nom: basic.rootRadius, ...limits.rootRadius },
+      hint: 'Smallest allowed radius anywhere in the root: an eighth of the pitch. A sharper root weakens the screw. The basic radius is the largest that still clears the nut in the basic profile.',
+    },
   ];
 }
 

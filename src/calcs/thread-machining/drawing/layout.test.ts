@@ -42,12 +42,29 @@ describe('drawingLayout', () => {
     }
   });
 
+  it.each(SIZES)('draws separate bars at the scale of the section: %s', (search) => {
+    for (const width of [340, 600, 1150]) {
+      const { bars, dims, toPx } = layout(search, width);
+      // The nut's major diameter has no maximum, so it has no bar.
+      expect(bars.map((b) => b.name)).toEqual(['d', 'd2', 'd3', 'D2', 'D1']);
+      bars.forEach((bar, i) => {
+        const line = dims.find((d) => d.name === bar.name)!.shape;
+        if (line.kind !== 'level') throw new Error('Not a level line');
+        expect(line.from.y).toBeCloseTo(bar.y + bar.height / 2, 6);
+        const next = bars[i + 1];
+        if (next?.part === bar.part) expect(next.y).toBeGreaterThan(bar.y + bar.height);
+      });
+      const { external } = calculate(readInputs(new URLSearchParams(search)));
+      expect(bars[0]!.y).toBeCloseTo(toPx(0, external.major.max / 2).y, 6);
+    }
+  });
+
   it('shows fewer pitches when narrow', () => {
     const pitches = (width: number) => {
       const { halfLength, pitch } = layout('', width);
       return (2 * halfLength) / pitch;
     };
-    expect(pitches(340)).toBeCloseTo(1.2, 6);
+    expect(pitches(340)).toBeCloseTo(1.12, 6);
     expect(pitches(1150)).toBeCloseTo(2.4, 6);
   });
 });

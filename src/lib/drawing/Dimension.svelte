@@ -15,6 +15,7 @@
    *   +x as seen on screen), with extension lines from features `a` and `b` on the two legs.
    * - `level`: a horizontal line from feature `from` to x = `to`, with the label past its end. For
    *   diameters whose axis is outside the drawing.
+   * - `leader`: an arrow pointing at `at` from `to`, below it, with the label under `to`. For radii.
    */
   export type DimShape =
     | {
@@ -34,6 +35,7 @@
         readonly a: Pt;
         readonly b: Pt;
       }
+    | { readonly kind: 'leader'; readonly at: Pt; readonly to: Pt }
     | { readonly kind: 'level'; readonly from: Pt; readonly to: number };
 </script>
 
@@ -207,6 +209,17 @@
     };
   }
 
+  function leader(at: Pt, to: Pt): Drawn {
+    const length = Math.hypot(at.x - to.x, at.y - to.y);
+    return {
+      path: `M${to.x} ${to.y}L${at.x} ${at.y}`,
+      extensions: [],
+      arrows: [arrow(at, { x: (at.x - to.x) / length, y: (at.y - to.y) / length })],
+      labelAt: { x: to.x, y: to.y + LABEL_GAP + ASCENT - DESCENT },
+      align: 'middle',
+    };
+  }
+
   function level(from: Pt, to: number): Drawn {
     const side = to < from.x ? -1 : 1;
     return {
@@ -249,7 +262,9 @@
       ? linear(shape.dir, shape.a, shape.b, shape.at, total, shape.labelSide)
       : shape.kind === 'level'
         ? level(shape.from, shape.to)
-        : angle(shape.center, shape.radius, shape.from, shape.to, shape.a, shape.b),
+        : shape.kind === 'leader'
+          ? leader(shape.at, shape.to)
+          : angle(shape.center, shape.radius, shape.from, shape.to, shape.a, shape.b),
   );
 
   const offset = $derived(

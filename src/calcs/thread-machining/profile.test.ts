@@ -43,12 +43,13 @@ describe('roundedRootTruncation', () => {
 });
 
 describe('basicSizes', () => {
-  it('gives the basic diameters of M10 × 1.5, to 0.001 mm', () => {
+  it('gives the basic sizes of M10 × 1.5, to 0.001 mm', () => {
     expect(basicSizes(ISO_FORM, 10, 1.5)).toEqual({
       major: 10,
       pitch: 9.026,
       internalMinor: 8.376,
       externalMinor: 8.16,
+      rootRadius: 0.217,
     });
   });
 });

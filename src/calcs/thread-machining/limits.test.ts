@@ -42,6 +42,8 @@ describe('externalLimits', () => {
     expect(external(10, 1.5).minor).toEqual({ min: 7.938, max: 8.128 });
     // 8.376 − 0.032.
     expect(external(10, 1.5).clearRoot).toBe(8.344);
+    // 0.125 · 1.5 = 0.1875.
+    expect(external(10, 1.5).rootRadius).toEqual({ min: 0.188 });
   });
 
   it('uses each grade of a mixed class for its own diameter', () => {
@@ -105,6 +107,7 @@ describe('coating', () => {
     expect(machined.minor.min).toBeCloseTo(finished.minor.min - 0.016, 9);
     expect(machined.minor.max).toBeCloseTo(finished.minor.max - 0.016, 9);
     expect(machined.clearRoot).toBeCloseTo(finished.clearRoot - 0.016, 9);
+    expect(machined.rootRadius.min).toBeCloseTo(finished.rootRadius.min + 0.008, 9);
   });
 
   it('makes the internal thread larger by the same amounts', () => {

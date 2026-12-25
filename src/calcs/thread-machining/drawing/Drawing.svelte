@@ -5,7 +5,7 @@
   import { ISO_FORM } from '../iso/thread';
   import type { Results } from '../results';
   import { threadGeometry, type Outlines, type Point } from './geometry';
-  import { drawingLayout } from './layout';
+  import { BAR_WIDTH, drawingLayout } from './layout';
 
   interface Props {
     pitch: number;
@@ -68,6 +68,19 @@
       </g>
       <text class="part" x={layout.left + 8} y={16}>Nut</text>
       <text class="part" x={layout.left + 8} y={layout.height - 8}>Screw</text>
+      {#each layout.bars as bar (bar.name)}
+        <rect
+          class="bar {bar.part}-band"
+          class:active={active === bar.name}
+          role="presentation"
+          x={bar.x}
+          y={bar.y}
+          width={BAR_WIDTH}
+          height={bar.height}
+          onpointerenter={() => onactive?.(bar.name)}
+          onpointerleave={() => onactive?.(null)}
+        />
+      {/each}
       {#each layout.dims as dim (dim.name)}
         <Dimension {...dim} {active} {onactive} />
       {/each}
@@ -102,6 +115,10 @@
 
   .screw-band {
     fill: color-mix(in srgb, var(--screw-band) 60%, var(--surface));
+  }
+
+  .bar.active {
+    fill: var(--highlight);
   }
 
   .basic {
